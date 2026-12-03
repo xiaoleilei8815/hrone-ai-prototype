@@ -318,6 +318,13 @@ function getTrialSettlementRule(region){
     return Array.isArray(rules)?rules.find(rule=>rule.region===region)?.settlement||'no':'no';
   }catch{return 'no'}
 }
+function isTrialCardRequired(region){
+  try{
+    const rules=JSON.parse(localStorage.getItem(trialRuleStorageKey));
+    const rule=Array.isArray(rules)?rules.find(item=>item.region===region):null;
+    return rule?.autoPass==='manual'&&rule.requireTrialCard!==false;
+  }catch{return false}
+}
 failReasonField.classList.add('required-fail-reason');
 const failFieldsObserver=new MutationObserver(()=>{
   if(document.querySelector('#actionDialog').hidden)return;
@@ -378,6 +385,12 @@ document.querySelector('#actionDialog').addEventListener('click',event=>{
 document.querySelector('#confirmAction').addEventListener('click',event=>{
   if(!pendingAssessment)return;
   const record=records[pendingAssessment.recordIndex];if(!record)return;
+  if(pendingAssessment.status==='试工通过'&&isTrialCardRequired(record.region)&&!stagedTrialFiles.length){
+    event.preventDefault();event.stopImmediatePropagation();
+    document.querySelector('#chooseTrialCards').focus();
+    toast('请上传试工卡后再确认试工通过');
+    return;
+  }
   if(pendingAssessment.status==='试工不通过'){
     const reasons=selectedFailReasons();
     failReasonOptions.classList.toggle('invalid',!reasons.length);
@@ -507,6 +520,11 @@ renderAssessmentWarnings=function(){
     .trial-rule-table select{width:100%;height:36px;padding:0 9px;border:1px solid #d8dde4;border-radius:4px;background:#fff;color:#3f4751}
     .trial-rule-table select:focus{border-color:#3698ee;outline:0;box-shadow:0 0 0 1px #3698ee}
     .trial-rule-table select.invalid{border-color:#d45b56}
+    .trial-rule-auto-controls{display:flex;align-items:center;gap:12px;min-width:0}
+    .trial-rule-auto-controls>select{flex:1;min-width:190px}
+    .trial-rule-card-requirement{display:flex;align-items:center;gap:7px;flex:none;margin:0;color:#46515e;font-size:12px;white-space:nowrap}
+    .trial-rule-card-requirement[hidden]{display:none}
+    .trial-rule-card-requirement input{width:15px;height:15px;margin:0;accent-color:#3698ee}
     .trial-rule-remove{border:0;background:transparent;color:#2588df;white-space:nowrap;cursor:pointer}
     .trial-rule-remove:hover{color:#d45b56}
     .trial-rule-add{margin-top:12px}
@@ -521,7 +539,7 @@ renderAssessmentWarnings=function(){
   dialog.className='trial-rule-dialog';
   dialog.id='trialRuleDialog';
   dialog.hidden=true;
-  dialog.innerHTML=`<section class="trial-rule-panel" role="dialog" aria-modal="true" aria-labelledby="trialRuleTitle"><header class="trial-rule-head"><h2 id="trialRuleTitle">试工规则配置</h2><button class="trial-rule-close" type="button" aria-label="关闭">×</button></header><div class="trial-rule-body"><p class="trial-rule-intro">如果不设置，则默认试工不需要结算、试工结果需人工确认</p><div class="trial-rule-table-wrap"><table class="trial-rule-table"><thead><tr><th>区域</th><th>试工是否需要结算</th><th>自动试工通过规则</th><th>操作</th></tr></thead><tbody></tbody></table></div><button class="btn trial-rule-add" type="button">＋ 新增区域规则</button><p class="trial-rule-error" role="alert" hidden></p></div><footer class="trial-rule-foot"><button class="btn trial-rule-cancel" type="button">取消</button><button class="btn primary trial-rule-save" type="button">保存</button></footer></section>`;
+  dialog.innerHTML=`<section class="trial-rule-panel" role="dialog" aria-modal="true" aria-labelledby="trialRuleTitle"><header class="trial-rule-head"><h2 id="trialRuleTitle">试工规则配置</h2><button class="trial-rule-close" type="button" aria-label="关闭">×</button></header><div class="trial-rule-body"><p class="trial-rule-intro">如果不设置，则默认试工不需要结算、试工结果需人工确认、可选择上传试工卡</p><div class="trial-rule-table-wrap"><table class="trial-rule-table"><thead><tr><th>区域</th><th>试工是否需要结算</th><th>自动试工通过规则</th><th>操作</th></tr></thead><tbody></tbody></table></div><button class="btn trial-rule-add" type="button">＋ 新增区域规则</button><p class="trial-rule-error" role="alert" hidden></p></div><footer class="trial-rule-foot"><button class="btn trial-rule-cancel" type="button">取消</button><button class="btn primary trial-rule-save" type="button">保存</button></footer></section>`;
   const passRuleHeader=dialog.querySelector('thead th:nth-child(3)');
   passRuleHeader.textContent='试工通过规则';
   const passRuleHelp=document.createElement('button');passRuleHelp.type='button';passRuleHelp.className='trial-rule-help';passRuleHelp.textContent='?';passRuleHelp.setAttribute('aria-label','试工通过规则说明');passRuleHelp.title='处理自动试工通过时\n1. 如果没有匹配到对应的考勤方案、报价方案则跳过\n2. 如果试工当天该员工已有派遣则跳过';
@@ -560,9 +578,14 @@ renderAssessmentWarnings=function(){
     const region=createSelect('区域', [['', '请选择区域'],...regions.map(value=>[value,value])],rule.region);
     const settlement=createSelect('试工是否需要结算',[['','请选择'],['yes','结算'],['no','不结算']],rule.settlement);
     const autoPass=createSelect('自动试工通过规则',[['','请选择'],['manual','人工确认'],['clocked','有打卡则自动试工通过']],rule.autoPass);
+    const cardRequirement=document.createElement('label');cardRequirement.className='trial-rule-card-requirement';cardRequirement.hidden=autoPass.value!=='manual';
+    const cardRequired=document.createElement('input');cardRequired.type='checkbox';cardRequired.checked=rule.requireTrialCard!==false;cardRequired.setAttribute('aria-label','必须上传试工卡');
+    const cardRequirementText=document.createElement('span');cardRequirementText.textContent='必须上传试工卡';cardRequirement.append(cardRequired,cardRequirementText);
+    autoPass.addEventListener('change',()=>{cardRequirement.hidden=autoPass.value!=='manual'});
     const remove=document.createElement('button');remove.className='trial-rule-remove';remove.type='button';remove.textContent='删除';
     remove.addEventListener('click',()=>{row.remove();error.hidden=true});
-    regionCell.append(region);settlementCell.append(settlement);autoCell.append(autoPass);actionCell.append(remove);
+    const autoControls=document.createElement('div');autoControls.className='trial-rule-auto-controls';autoControls.append(autoPass,cardRequirement);
+    regionCell.append(region);settlementCell.append(settlement);autoCell.append(autoControls);actionCell.append(remove);
     row.append(regionCell,settlementCell,autoCell,actionCell);tbody.append(row);
   };
   rules.forEach(addRow);
@@ -585,7 +608,8 @@ renderAssessmentWarnings=function(){
     const nextRules=[...tbody.rows].map(row=>({
       region:row.querySelector('[aria-label="区域"]').value,
       settlement:row.querySelector('[aria-label="试工是否需要结算"]').value,
-      autoPass:row.querySelector('[aria-label="自动试工通过规则"]').value
+      autoPass:row.querySelector('[aria-label="自动试工通过规则"]').value,
+      requireTrialCard:row.querySelector('[aria-label="必须上传试工卡"]').checked
     }));
     const regionsSelected=nextRules.map(rule=>rule.region).filter(Boolean);
     const duplicate=regionsSelected.some((region,index)=>regionsSelected.indexOf(region)!==index);
@@ -953,6 +977,13 @@ renderAssessmentWarnings=function(){
     const needsSettlement=chosen.filter(record=>settlementRule(record.region)==='yes');
     dialog.hidden=false;dialog.querySelector('.bulk-confirm').focus();
   }
+  function requiresTrialCard(region){
+    try{
+      const rules=JSON.parse(localStorage.getItem('otws.trial.regionRules.v1'))||[];
+      const rule=rules.find(item=>item.region===region);
+      return rule?.autoPass==='manual'&&rule.requireTrialCard!==false;
+    }catch{return false}
+  }
   for(const button of batchButtons)button.addEventListener('click',()=>openBulkDialog(button.dataset.bulkStatus));
   function closeBulkDialog(){activeBulkReasonPicker?.close();dialog.hidden=true;activeStatus=''}
   dialog.querySelector('.bulk-close').addEventListener('click',closeBulkDialog);
@@ -963,6 +994,9 @@ renderAssessmentWarnings=function(){
     const chosen=getRecords();if(!chosen.length){closeBulkDialog();return}
     for(const record of chosen){
       const state=personState.get(records.indexOf(record));
+      if(activeStatus==='试工通过'&&requiresTrialCard(record.region)&&!state?.files.length){
+        error.textContent=`请先为${record.name}上传试工卡。`;error.hidden=false;revealBulkRecord(record,'.bulk-upload-trigger');return;
+      }
       const start=state?.start||record.date,end=state?.end||record.date;
       if(activeStatus==='试工通过'&&(!start||!end||start<record.date||end<start)){
         error.textContent=`${record.name}的派遣日期无效：开始日期不得早于试工日期，结束日期不得早于开始日期。`;error.hidden=false;return;
