@@ -191,6 +191,7 @@ const failFields=document.querySelector('#actionFailFields');
 const dispatchFields=document.querySelector('#dispatchFields');
 const dispatchConfigFields=[...dispatchFields.querySelectorAll('.action-form-field')].slice(0,3);
 const trialUploadField=dispatchFields.querySelector('.upload-field');
+const trialCardRequiredMark=document.createElement('i');trialCardRequiredMark.className='required-mark';trialCardRequiredMark.textContent='*';trialCardRequiredMark.hidden=true;trialUploadField.querySelector(':scope > span').prepend(trialCardRequiredMark);
 const failReasonSelect=document.querySelector('#actionFailReason');
 const originalFailReasonField=failReasonSelect.closest('.action-form-field');
 const failReasonField=document.createElement('div');
@@ -330,6 +331,9 @@ const failFieldsObserver=new MutationObserver(()=>{
   if(document.querySelector('#actionDialog').hidden)return;
   const assessment=pendingAssessment;
   if(!assessment)return;
+  const record=records[assessment.recordIndex];
+  if(!record)return;
+  trialCardRequiredMark.hidden=!(['试工通过','试工不通过'].includes(assessment.status)&&isTrialCardRequired(record.region));
   if(assessment.status!=='试工不通过'){
     failFields.classList.remove('config-layout');
     document.querySelector('#dispatchDateRange').classList.remove('is-fixed');
@@ -341,8 +345,6 @@ const failFieldsObserver=new MutationObserver(()=>{
     return;
   }
   if(failFields.hidden)return;
-  const record=records[assessment.recordIndex];
-  if(!record)return;
   const savedReasons=record.failReason&&record.failReason!=='--'?record.failReason.split(/[、，,]/).map(reason=>reason.trim()).filter(Boolean):['现场岗位要求不匹配'];
   setSelectedFailReasons(savedReasons);
   const settlementRequired=getTrialSettlementRule(record.region)==='yes';
@@ -385,7 +387,7 @@ document.querySelector('#actionDialog').addEventListener('click',event=>{
 document.querySelector('#confirmAction').addEventListener('click',event=>{
   if(!pendingAssessment)return;
   const record=records[pendingAssessment.recordIndex];if(!record)return;
-  if(pendingAssessment.status==='试工通过'&&isTrialCardRequired(record.region)&&!stagedTrialFiles.length){
+  if(['试工通过','试工不通过'].includes(pendingAssessment.status)&&isTrialCardRequired(record.region)&&!stagedTrialFiles.length){
     event.preventDefault();event.stopImmediatePropagation();
     document.querySelector('#chooseTrialCards').focus();
     toast('请上传试工卡后再确认试工通过');
@@ -520,8 +522,8 @@ renderAssessmentWarnings=function(){
     .trial-rule-table select{width:100%;height:36px;padding:0 9px;border:1px solid #d8dde4;border-radius:4px;background:#fff;color:#3f4751}
     .trial-rule-table select:focus{border-color:#3698ee;outline:0;box-shadow:0 0 0 1px #3698ee}
     .trial-rule-table select.invalid{border-color:#d45b56}
-    .trial-rule-auto-controls{display:flex;align-items:center;gap:12px;min-width:0}
-    .trial-rule-auto-controls>select{flex:1;min-width:190px}
+    .trial-rule-auto-controls{display:grid;grid-template-columns:minmax(190px,1fr) auto;align-items:center;gap:12px;min-width:0}
+    .trial-rule-auto-controls>select{min-width:0}
     .trial-rule-card-requirement{display:flex;align-items:center;gap:7px;flex:none;margin:0;color:#46515e;font-size:12px;white-space:nowrap}
     .trial-rule-card-requirement[hidden]{display:none}
     .trial-rule-card-requirement input{width:15px;height:15px;margin:0;accent-color:#3698ee}
@@ -578,10 +580,10 @@ renderAssessmentWarnings=function(){
     const region=createSelect('区域', [['', '请选择区域'],...regions.map(value=>[value,value])],rule.region);
     const settlement=createSelect('试工是否需要结算',[['','请选择'],['yes','结算'],['no','不结算']],rule.settlement);
     const autoPass=createSelect('自动试工通过规则',[['','请选择'],['manual','人工确认'],['clocked','有打卡则自动试工通过']],rule.autoPass);
-    const cardRequirement=document.createElement('label');cardRequirement.className='trial-rule-card-requirement';cardRequirement.hidden=autoPass.value!=='manual';
+    const cardRequirement=document.createElement('label');cardRequirement.className='trial-rule-card-requirement';cardRequirement.style.visibility=autoPass.value==='manual'?'visible':'hidden';
     const cardRequired=document.createElement('input');cardRequired.type='checkbox';cardRequired.checked=rule.requireTrialCard!==false;cardRequired.setAttribute('aria-label','必须上传试工卡');
     const cardRequirementText=document.createElement('span');cardRequirementText.textContent='必须上传试工卡';cardRequirement.append(cardRequired,cardRequirementText);
-    autoPass.addEventListener('change',()=>{cardRequirement.hidden=autoPass.value!=='manual'});
+    autoPass.addEventListener('change',()=>{cardRequirement.style.visibility=autoPass.value==='manual'?'visible':'hidden'});
     const remove=document.createElement('button');remove.className='trial-rule-remove';remove.type='button';remove.textContent='删除';
     remove.addEventListener('click',()=>{row.remove();error.hidden=true});
     const autoControls=document.createElement('div');autoControls.className='trial-rule-auto-controls';autoControls.append(autoPass,cardRequirement);
@@ -750,7 +752,7 @@ renderAssessmentWarnings=function(){
     const contentWidthPercent=(minTableWidth-48)/minTableWidth*100;
     const colgroup=document.createElement('colgroup');columns.forEach((column,index)=>{const col=document.createElement('col');col.style.width=index===0?column.width:`${parseFloat(column.width)*contentWidthPercent/100}%`;colgroup.append(col)});
     peopleTable.querySelector('colgroup')?.remove();peopleTable.prepend(colgroup);peopleTable.style.minWidth=minTableWidth+'px';
-    const headRow=document.createElement('tr');columns.forEach(({label})=>{const th=document.createElement('th'),isRequired=activeStatus==='试工通过'&&['派遣日期','考勤方案','报价方案'].includes(label)||activeStatus==='试工不通过'&&label==='试工不通过原因';if(label==='序号')th.className='bulk-sequence';if(isRequired){const required=document.createElement('i');required.className='required-mark';required.textContent='*';th.append(required,document.createTextNode(' '+label))}else th.textContent=label;headRow.append(th)});peopleHead.append(headRow);
+      const headRow=document.createElement('tr');columns.forEach(({label})=>{const th=document.createElement('th'),isRequired=activeStatus==='试工通过'&&['派遣日期','考勤方案','报价方案'].includes(label)||activeStatus==='试工不通过'&&label==='试工不通过原因'||['试工通过','试工不通过'].includes(activeStatus)&&label==='试工卡'&&chosen.some(record=>isTrialCardRequired(record.region));if(label==='序号')th.className='bulk-sequence';if(isRequired){const required=document.createElement('i');required.className='required-mark';required.textContent='*';th.append(required,document.createTextNode(' '+label))}else th.textContent=label;headRow.append(th)});peopleHead.append(headRow);
     if(!pageRecords.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=columns.length;td.className='bulk-empty';td.textContent='请先选择待试工人员';tr.append(td);peopleBody.append(tr);return}
     pageRecords.forEach((record,rowOffset)=>{
       const index=records.indexOf(record),state=personState.get(index);
@@ -994,7 +996,7 @@ renderAssessmentWarnings=function(){
     const chosen=getRecords();if(!chosen.length){closeBulkDialog();return}
     for(const record of chosen){
       const state=personState.get(records.indexOf(record));
-      if(activeStatus==='试工通过'&&requiresTrialCard(record.region)&&!state?.files.length){
+      if(['试工通过','试工不通过'].includes(activeStatus)&&requiresTrialCard(record.region)&&!state?.files.length){
         error.textContent=`请先为${record.name}上传试工卡。`;error.hidden=false;revealBulkRecord(record,'.bulk-upload-trigger');return;
       }
       const start=state?.start||record.date,end=state?.end||record.date;
