@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OTWS-考勤记录</title>
+  <style>
+    :root{
+      --blue:#3698ee;--blue-dark:#2887dc;--blue-soft:#eaf5ff;--ink:#30343b;
+      --muted:#7b8491;--line:#e3e7ec;--bg:#f5f6f8;--orange:#d8891c;--red:#d45b56;
+      --shadow:0 8px 24px rgba(35,55,80,.12)
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html,body{height:100%;margin:0;overflow:hidden}
+    body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    svg{display:block}
+    .app{height:100%;display:flex;flex-direction:column;min-width:1080px}
+    .utility{height:58px;flex:0 0 58px;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:0 30px;border-bottom:1px solid #eee}
+    .utility-item{display:inline-flex;align-items:center;gap:7px;color:#42474e;white-space:nowrap}
+    .utility-icon{width:20px;height:20px;color:#555}
+    .notice{position:relative}.notice b{position:absolute;right:-15px;top:-12px;min-width:31px;padding:1px 7px;border-radius:12px;background:#f05252;color:#fff;font-size:11px;text-align:center}
+    .topnav{height:52px;flex:0 0 52px;display:flex;align-items:stretch;padding-left:36px;background:var(--blue);color:#fff;overflow:visible;position:relative;z-index:20}
+    .topnav a,.topnav summary{height:100%;padding:0 18px;display:flex;align-items:center;color:inherit;text-decoration:none;white-space:nowrap;list-style:none}
+    .topnav a:hover,.topnav details:hover>summary,.topnav details[open]>summary,.topnav details.active>summary,.topnav>a.active{background:var(--blue-dark)}
+    .topnav details{height:100%;position:relative;display:flex;align-items:stretch}
+    .topnav summary::-webkit-details-marker{display:none}
+    .submenu{display:none;position:absolute;top:52px;left:0;width:220px;padding:10px 0;background:#fff;color:#4b525a;box-shadow:var(--shadow);z-index:40}
+    details[open] .submenu,details:hover .submenu{display:block}
+    .submenu strong,.submenu a{display:block;height:auto;padding:9px 22px}
+    .submenu strong{font-size:16px;color:#252a31}
+    .submenu a:hover,.submenu a.current{background:#f1f8ff;color:var(--blue)}
+    .attendance-submenu{width:580px;padding:20px 26px 24px}
+    .attendance-submenu strong{padding:0 4px 13px;font-size:19px;font-weight:650}
+    .attendance-links{display:grid;grid-template-columns:220px 180px;column-gap:44px;align-items:start}
+    .attendance-links a{grid-column:1;min-height:46px;padding:11px 4px;font-size:15px;color:#5b6169}
+    .attendance-links a:hover{background:transparent;color:var(--blue)}
+    .attendance-links a.current{background:transparent;color:var(--blue);font-weight:500}
+    .attendance-links .menu-calendar{grid-column:2;grid-row:1}
+    .tabs{height:50px;flex:0 0 50px;display:flex;align-items:stretch;background:#fff;border-bottom:1px solid #dfe2e7;padding-left:30px;overflow-x:auto}
+    .tab{min-width:150px;padding:0 14px 0 20px;border-left:1px solid #dfe2e7;display:flex;align-items:center;justify-content:space-between;color:#4d5560;text-decoration:none;white-space:nowrap}
+    .tab:last-child{border-right:1px solid #dfe2e7}
+    .tab.active{background:var(--blue-soft);color:var(--blue);border-bottom:3px solid var(--blue);font-weight:600}
+    .tab-label{height:100%;flex:1;border:0;background:transparent;color:inherit;text-align:left;padding:0;font:inherit;cursor:pointer}
+    .tab-close{width:28px;height:28px;border:0;background:transparent;color:#707985;font-size:18px;padding:0;border-radius:3px}
+    .tab-close:hover{background:#d9ecfc;color:var(--blue)}
+    .view[hidden]{display:none!important}
+    .page{min-height:0;flex:1;display:flex;flex-direction:column;padding:16px 20px 18px;gap:12px;overflow:auto}
+    .embedded-view{min-height:0;flex:1;background:#fff}
+    .embedded-view iframe{width:100%;height:100%;display:block;border:0;background:#fff}
+    .home-view{min-height:0;flex:1;overflow:auto;padding:24px 28px;background:#f5f6f8}
+    .home-view h1{margin:0 0 18px;font-size:22px;font-weight:600}
+    .workbench-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:16px;max-width:1100px}
+    .workbench-card{min-height:126px;padding:20px;background:#fff;border:1px solid #e2e6eb;border-radius:4px;box-shadow:0 2px 8px rgba(35,55,80,.05)}
+    .workbench-card span{display:block;color:#68717d}
+    .workbench-card strong{display:block;margin-top:12px;color:var(--blue);font-size:30px;font-weight:600}
+    .filter{flex:0 0 auto;background:#fff;border:1px solid #e8eaee;border-radius:4px;padding:16px 18px 14px}
+    .fields{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:14px 24px}
+    #filterPanel[data-collapsed] .fields>.field:not(:first-child){display:none}
+    .field{min-width:0;display:flex;align-items:center;gap:10px}
+    .field>label{width:78px;flex:0 0 78px;color:#555d66;white-space:nowrap}
+    .field>label[for="supplierFeedbackFilter"]{white-space:normal;line-height:1.3}
+    .field input,.field select{height:36px;min-width:0;flex:1;border:1px solid #d8dde4;border-radius:4px;background:#fff;color:#404853;padding:0 10px;outline:0}
+    .field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+    .date-range{height:38px;min-width:0;flex:1;display:flex;align-items:center;gap:5px;padding:0 9px;border:1px solid #d8dde4;border-radius:4px;background:#fff}
+    .date-range:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+    .date-range svg{width:17px;height:17px;flex:0 0 17px;color:#8e98a5}
+    .date-range input{width:0;height:100%;padding:0 2px;border:0;box-shadow:none!important}
+    .date-range .sep{color:#7a8490}
+    .status-field{grid-column:1/-1}
+    .status-field>label{width:112px;flex-basis:112px}
+    .status-segments{max-width:1080px;flex:1;display:flex;gap:12px}
+    .status-segments button{height:38px;min-width:112px;padding:0 24px;border:1px solid #cfd6de;border-radius:4px;background:#fff;color:#40464f}
+    .status-segments button:hover{background:#f4f9ff;color:var(--blue)}
+    .status-segments button.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+    .duration-range{min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+    .duration-range input{width:100%}
+    .filter-actions{height:38px;display:flex;align-items:end;gap:10px;margin-top:14px;padding-left:88px}
+    .btn{height:36px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d9dfe6;border-radius:4px;background:#fff;color:#505963;white-space:nowrap}
+    .btn svg{width:16px;height:16px}
+    #toggleFilters{height:32px;padding:0 10px 0 0;border:0;background:transparent;color:#3698ee;font-size:14px;white-space:nowrap}
+    #toggleFilters:hover{color:#1677d2}
+    #toggleFilters:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .btn:hover{border-color:#8bc3f3;color:var(--blue)}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.primary:hover{background:var(--blue-dark)}
+    .table-card{min-height:0;flex:0 0 auto;display:flex;flex-direction:column;background:#fff;border:1px solid #e8eaee;border-radius:4px}
+    .table-tools{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #eaedf1;overflow-x:auto;overflow-y:hidden}
+    .table-tools .btn{height:36px;padding:0 13px}
+    .table-tools .btn:disabled{background:#edf6ff;border-color:#c9e4fb;color:#78b8ed;cursor:not-allowed;opacity:1}
+    .selection-tip{margin-left:4px;color:var(--muted);font-size:12px}
+    .table-scroll{min-height:0;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;position:relative}
+    table{border-collapse:separate;border-spacing:0;min-width:5900px;width:100%;font-size:13px}
+    th,td{height:54px;padding:0 13px;border-bottom:1px solid #edf0f3;border-right:1px solid #f2f3f5;text-align:left;white-space:nowrap;background:#fff}
+    thead th{height:48px;position:sticky;top:0;z-index:5;background:#f2f3f5;color:#555c65;font-weight:600}
+    tbody tr:nth-child(even) td{background:#fbfcfd}
+    tbody tr:hover td{background:#f4f9ff}
+    tbody tr.selected td{background:#edf6ff}
+    .check-col{width:48px;min-width:48px;text-align:center}
+    .seq-col{width:58px;min-width:58px;text-align:center}
+    .supplier-id-col{width:126px;min-width:126px}
+    .name-col{width:110px;min-width:110px}
+    thead .check-col,thead .seq-col,thead .supplier-id-col,thead .name-col{background:#f2f3f5}
+    tbody tr:nth-child(even) .check-col,tbody tr:nth-child(even) .seq-col,tbody tr:nth-child(even) .supplier-id-col,tbody tr:nth-child(even) .name-col{background:#fbfcfd}
+    tbody tr:hover .check-col,tbody tr:hover .seq-col,tbody tr:hover .supplier-id-col,tbody tr:hover .name-col{background:#f4f9ff}
+    tbody tr.selected .check-col,tbody tr.selected .seq-col,tbody tr.selected .supplier-id-col,tbody tr.selected .name-col{background:#edf6ff}
+    .action-col{position:sticky;right:0;width:220px;min-width:220px;z-index:8;box-shadow:-3px 0 6px rgba(38,59,85,.08)}
+    thead .action-col{z-index:13;background:#f2f3f5}
+    .action-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .column-settings-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;padding:0;border:0;border-radius:3px;background:transparent;color:#7d858e}
+    .column-settings-icon:hover,.column-settings-icon:focus-visible{background:#e7e9ec;color:var(--blue);outline:0}
+    .column-settings-icon svg{width:21px;height:21px}
+    tbody tr:nth-child(even) .action-col{background:#fbfcfd}
+    tbody tr:hover .action-col{background:#f4f9ff}
+    tbody tr.selected .action-col{background:#edf6ff}
+    .row-actions{display:flex;align-items:center;gap:13px}
+    .row-action{padding:2px 0;border:0;background:transparent;color:var(--blue);white-space:nowrap}
+    .row-action:hover{text-decoration:underline}.row-action.danger{color:var(--red)}
+    input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+    .status{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid transparent;border-radius:5px;font-size:12px}
+    .status.normal,.status.confirmed{color:#2784d1;background:#edf7ff;border-color:#b8dcf8}
+    .status.pending,.status.review{color:#c77514;background:#fff7e8;border-color:#ffd9ad}
+    .status.abnormal{color:#c3423f;background:#fff1f0;border-color:#ffc9c4}
+    .status.closed{color:#606873;background:#f3f5f7;border-color:#d7dce2}
+    .reason{max-width:260px;white-space:normal;line-height:1.5;padding-block:9px;overflow-wrap:anywhere}
+    .empty{height:190px;text-align:center;color:#8b95a1}
+    .pager{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:0 14px;color:#69717c;font-size:12px;border-top:1px solid #edf0f3}
+    .pager button{min-width:32px;height:30px;border:1px solid #dce1e8;background:#fff;border-radius:4px;color:#59616b}
+    .pager button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .pager button:disabled{opacity:.48;cursor:not-allowed}
+    .pager select{height:30px;border:1px solid #dce1e8;border-radius:4px;background:#fff;color:#59616b}
+    .detail-view{min-height:0;flex:1;overflow:auto;padding:0 18px 24px;background:var(--bg)}
+    .detail-breadcrumb{height:58px;display:flex;align-items:center;gap:12px;color:#4d5560;font-size:16px}.detail-breadcrumb span{color:#a0a8b3}.detail-breadcrumb strong{color:#758aa4;font-weight:500}
+    .detail-sheet{padding:8px 24px 28px;background:#fff;border:1px solid #eceff3}
+    .detail-section{padding:22px 0 6px}.detail-section+.detail-section{border-top:1px solid #f0f2f5}
+    .detail-section h2{position:relative;margin:0 0 20px;padding-left:12px;font-size:17px;font-weight:500}.detail-section h2::before{content:"";position:absolute;left:0;top:2px;width:4px;height:22px;border-radius:2px;background:#9ba8e8}
+    .detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 34px;padding:0 20px 18px}
+    .detail-item{min-width:0}.detail-item>span,.detail-item>strong{display:block;white-space:normal;overflow-wrap:anywhere}.detail-item>span{margin-bottom:5px;color:#7b8491;font-size:12px}.detail-item>strong{color:#353b43;font-size:14px;font-weight:500}.detail-item>strong .status{display:inline-flex}
+    .detail-punch-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:18px 28px;margin:0 20px 16px}
+    .detail-punch-summary .detail-item{flex:0 1 126px}
+    .detail-table-wrap{overflow:auto;margin:0 20px 16px}.detail-table{width:100%;min-width:720px;border:1px solid #e5e9ef;border-collapse:collapse}.detail-table th,.detail-table td{height:auto;min-height:48px;padding:13px 16px;border-right:1px solid #e5e9ef;border-bottom:1px solid #e5e9ef;white-space:normal;line-height:1.55;overflow-wrap:anywhere}.detail-table th:last-child,.detail-table td:last-child{border-right:0}.detail-table tbody tr:last-child td{border-bottom:0}.detail-table th{position:static;background:#f7f8fa;color:#606873;font-weight:600}.detail-empty{text-align:center;color:#8b95a1;padding-block:30px!important}
+    .detail-log-table{min-width:980px}.detail-actions{display:flex;justify-content:center;padding:20px 0 2px}.detail-actions .btn{min-width:92px}
+    .dialog{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,36,59,.42)}
+    .dialog[hidden]{display:none}
+    .dialog-panel{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 18px 56px rgba(23,35,55,.28)}
+    .dialog-head,.dialog-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #edf0f3}
+    .dialog-head h2{margin:0;font-size:17px}
+    .dialog-close{width:30px;height:30px;border:0;background:transparent;color:#68717d;font-size:22px}
+    .dialog-body{overflow:auto;padding:18px}
+    .dialog-foot{justify-content:flex-end;gap:10px;border-top:1px solid #edf0f3;border-bottom:0}
+    .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;padding:14px;background:#f7f9fc;border:1px solid #e8edf3;border-radius:6px}
+    .summary-item{min-width:0}
+    .summary-item span{display:block;margin-bottom:3px;color:#7b8491;font-size:12px}
+    .summary-item strong{display:block;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+    .form-field{display:grid;gap:6px;min-width:0}
+    .form-field.full{grid-column:1/-1}
+    .form-field label{color:#4c5560}
+    .required{color:var(--red);margin-right:3px}
+    .form-field input,.form-field textarea{width:100%;border:1px solid #d8dde4;border-radius:4px;padding:0 10px;outline:0}
+    .form-field input{height:38px}.form-field textarea{min-height:82px;padding-block:9px;resize:vertical}
+    .form-field input:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+    .form-error{color:var(--red);font-size:12px}
+    .columns-panel{width:min(820px,calc(100vw - 32px))}
+    .column-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .column-option{min-height:42px;display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #e5e9ee;border-radius:4px;color:#47515d}
+    .column-option span{white-space:normal;overflow-wrap:anywhere}
+    .column-option input{flex:0 0 16px;margin-top:2px}
+    .record-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid #e6eaf0;border-radius:6px;overflow:hidden}
+    .record-detail-item{min-width:0;padding:12px 14px;border-right:1px solid #e6eaf0;border-bottom:1px solid #e6eaf0}
+    .record-detail-item:nth-child(3n){border-right:0}.record-detail-item span,.record-detail-item strong{display:block}.record-detail-item span{margin-bottom:4px;color:#7b8491;font-size:12px}.record-detail-item strong{white-space:normal;overflow-wrap:anywhere}
+    .share-panel{width:min(1320px,calc(100vw - 36px))}
+    body:has(#shareDialog:not([hidden])) #prototype-switcher,
+    body:has(#shareDialog:not([hidden])) #prototype-switcher-panel{z-index:99}
+    .share-body{padding:0 18px 10px}
+    .share-table{--share-region-width:180px;--share-actions-width:110px;border:1px solid #e3e8ef;border-radius:5px;overflow-x:auto;scroll-padding-inline:var(--share-region-width) var(--share-actions-width)}
+    .share-header,.share-row{display:grid;grid-template-columns:var(--share-region-width) minmax(620px,1fr) 330px var(--share-actions-width);min-width:1240px}
+    .share-header{min-height:46px;background:#f2f5f9;color:#59616d;font-weight:600}
+    .share-header>div,.share-row>div{padding:12px 14px;border-right:1px solid #e3e8ef}.share-header>div:last-child,.share-row>div:last-child{border-right:0}
+    .share-header>div:first-child,.share-row>.share-region-cell{position:sticky;left:0;z-index:1;box-shadow:3px 0 5px rgba(35,55,80,.07)}
+    .share-header>div:last-child,.share-row>.share-actions{position:sticky;right:0;z-index:1;border-left:1px solid #e3e8ef;box-shadow:-3px 0 5px rgba(35,55,80,.07)}
+    .share-header>div:first-child,.share-header>div:last-child{background:#f2f5f9}
+    .share-row>.share-region-cell,.share-row>.share-actions{background:#fff}
+    .share-row{border-top:1px solid #e3e8ef;background:#fff}.share-region-cell{display:flex;align-items:center}.share-region{width:100%;height:38px;border:1px solid #d8dde4;border-radius:4px;background:#fff;padding:0 10px}.share-fields{display:grid;grid-template-columns:repeat(4,minmax(145px,1fr));gap:10px 14px}.share-field{display:flex;align-items:flex-start;gap:7px;min-width:0}.share-field span{white-space:normal;overflow-wrap:anywhere}.supplier-operation-config{display:flex;flex-direction:column;justify-content:center;gap:12px}.auto-confirm-switch-row,.first-confirm-row{display:flex;align-items:center;color:#47515d}.auto-confirm-switch-row{justify-content:space-between;gap:10px}.switch-control{position:relative;width:46px;height:25px;flex:0 0 46px}.switch-control input{position:absolute;inset:0;opacity:0}.switch-track{position:absolute;inset:0;border-radius:15px;background:#c8ced6;transition:.2s}.switch-track::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(35,48,67,.28);transition:.2s}.switch-control input:checked+.switch-track{background:#1769ff}.switch-control input:checked+.switch-track::after{transform:translateX(21px)}.switch-control input:focus-visible+.switch-track{outline:2px solid #78b9f3;outline-offset:2px}.first-confirm-row{align-items:flex-start;flex-direction:column;gap:6px}.auto-confirm-expression{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#5a6470}.auto-confirm-expression input{width:58px;height:32px;padding:0 7px;border:1px solid #cfd6de;border-radius:4px;text-align:center}.auto-confirm-expression input:focus{border-color:var(--blue);outline:1px solid var(--blue)}.first-confirm-row.is-disabled{color:#a2a9b2}.first-confirm-row.is-disabled .auto-confirm-expression{color:#a2a9b2}.share-actions{display:flex;align-items:center;justify-content:center;gap:10px}.share-link{border:0;background:transparent;color:var(--blue);padding:3px}.share-link.danger{color:var(--red)}.share-add{height:48px;width:100%;border:0;border-top:1px solid #e3e8ef;background:#fff;color:var(--blue);font-size:15px}.share-add:hover{background:#f7fbff}.share-required{color:var(--red);margin-right:4px}.share-error{margin:10px 2px 0;color:var(--red);font-size:12px}
+    .auto-confirm-switch-row{justify-content:flex-start}
+    .share-table .share-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .time-confirm-setting{display:grid;gap:6px;min-width:0}
+    .share-rule-help{margin:0;color:#687380;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+    .auto-confirm-help{display:grid;gap:2px}
+    .export-panel{width:min(880px,calc(100vw - 32px))}
+    .export-select-all{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #edf0f3;font-weight:600}
+    .export-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}
+    .export-option{display:flex;align-items:flex-start;gap:8px;min-width:0;color:#47515d}
+    .export-option span{white-space:normal;overflow-wrap:anywhere}
+    .import-panel{width:min(700px,calc(100vw - 32px))}
+    .import-steps{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:4px 44px 26px}
+    .import-steps::before{content:"";position:absolute;left:25%;right:25%;top:13px;height:1px;background:#b8bec7}
+    .import-step{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;color:#4c535c}
+    .import-step b{width:28px;height:28px;display:grid;place-items:center;border:2px solid #4d535b;border-radius:50%;background:#fff;font-size:13px}
+    .import-step.active{color:var(--blue)}.import-step.active b{border-color:var(--blue);color:var(--blue)}
+    .import-card{min-height:112px;display:grid;grid-template-columns:92px minmax(0,1fr);border:1px solid #e5e9ee;background:#fff}
+    .import-card+.import-card{margin-top:18px}.import-card-icon{display:grid;place-items:center;background:#f8fafc;color:var(--blue)}.import-card-icon svg{width:34px;height:34px}
+    .import-card-content{padding:17px 20px}.import-card-content h3{margin:0 0 6px;font-size:15px;font-weight:600}.import-card-content p{margin:0 0 8px;color:#87909c;font-size:12px}.import-link{border:0;background:transparent;color:var(--blue);padding:0}.import-file-name{margin-left:10px;color:#5f6874;font-size:12px}.import-error{margin-top:10px;color:var(--red);font-size:12px}.import-finish{text-align:center;padding:32px 20px}.import-finish-mark{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#eaf6ff;color:var(--blue);font-size:30px}.import-finish h3{margin:0 0 8px;font-size:18px}.import-finish p{margin:0;color:#77818d}
+    #toast{position:fixed;z-index:160;left:50%;bottom:24px;transform:translateX(-50%);display:none;padding:10px 18px;border-radius:4px;background:#263242;color:#fff;box-shadow:0 4px 18px rgba(24,36,59,.28)}
+    @media(max-width:1280px){
+      .fields{grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px 16px}
+      .field>label{width:70px;flex-basis:70px}.filter-actions{padding-left:80px}
+      .status-segments{gap:8px}.status-segments button{min-width:100px;padding-inline:18px}
+      .topnav a,.topnav summary{padding-inline:14px}.page{padding-inline:14px}.table-tools .btn{padding-inline:10px}
+      .detail-grid{gap-inline:22px;padding-inline:10px}.detail-table-wrap{margin-inline:10px}
+    }
+    @media(max-height:780px){
+      .utility{height:48px;flex-basis:48px}.topnav{height:48px;flex-basis:48px}.tabs{height:44px;flex-basis:44px}
+      .submenu{top:48px}.page{padding-block:8px;gap:8px}.filter{padding:9px 16px 8px}.fields{gap-block:8px}
+      .field input,.field select,.date-range,.status-segments button{height:32px}.filter-actions{height:32px;margin-top:8px}.filter-actions .btn{height:32px}
+      .table-tools{height:44px;flex-basis:44px}.table-tools .btn{height:32px}th,td{height:48px}thead th{height:42px}.pager{height:44px;flex-basis:44px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="utility">
+      <span class="utility-item">中文(简体) <span aria-hidden="true">▾</span></span>
+      <span class="utility-item notice" aria-label="未读消息 27 条">
+        <svg class="utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16v13H4zM4 8l8 6 8-6"/></svg><b>27</b>
+      </span>
+      <span class="utility-item">
+        <svg class="utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-5 3.5-7 8-7s7.2 2 8 7"/></svg>
+        肖雷雷 <span aria-hidden="true">▾</span>
+      </span>
+      <span class="utility-item" aria-label="退出系统">
+        <svg class="utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v10M5 5.5a9 9 0 1 0 14 0"/></svg>
+      </span>
+    </header>
+
+    <nav class="topnav" aria-label="系统主菜单">
+      <a id="navHome" href="#home">首页</a><a href="#">供应商管理</a><a href="#">需求管理</a>
+      <details id="navLabor"><summary>用工管理</summary><div class="submenu"><strong>用工管理</strong><a id="openTrialFromMenu" href="#trial">试工评估</a><a href="#">临时工派遣</a><a href="#">临时工调度</a></div></details>
+      <details id="navAttendance" class="active"><summary>考勤管理</summary><div class="submenu attendance-submenu"><strong>考勤管理</strong><div class="attendance-links"><a id="openAttendanceFromMenu" class="current" href="#attendance">考勤记录</a><a class="menu-calendar" href="#">日历</a><a href="#">打卡签到</a><a href="#">临时工考勤总计</a><a href="#">供应商考勤总计</a><a href="#">打卡数据</a><a href="#">考勤方案</a><a href="#">班次设置</a><a href="#">法定节假日</a></div></div></details>
+      <a href="#">核算管理</a><a href="#">报账管理</a><a href="#">设备管理</a><a href="#">系统管理</a>
+    </nav>
+
+    <nav class="tabs" aria-label="已打开页面">
+      <span class="tab" data-tab="home"><button class="tab-label" type="button" data-open-tab="home">首页</button></span>
+      <span class="tab" data-tab="trial"><button class="tab-label" type="button" data-open-tab="trial">试工评估</button><button class="tab-close" type="button" data-close-tab="trial" aria-label="关闭试工评估页签">×</button></span>
+      <span class="tab active" data-tab="attendance"><button class="tab-label" type="button" data-open-tab="attendance">考勤记录</button><button class="tab-close" type="button" data-close-tab="attendance" aria-label="关闭考勤记录页签">×</button></span>
+      <span class="tab" data-tab="attendanceDetail" hidden><button class="tab-label" type="button" data-open-tab="attendanceDetail">考勤详情</button><button class="tab-close" type="button" data-close-tab="attendanceDetail" aria-label="关闭考勤详情页签">×</button></span>
+    </nav>
+
+    <section class="home-view view" id="homeView" hidden aria-label="OTWS 首页工作台">
+      <h1>OTWS 工作台</h1>
+      <div class="workbench-grid">
+        <article class="workbench-card"><span>待审核需求（旧）</span><strong>1</strong></article>
+        <article class="workbench-card"><span>待审核需求</span><strong>0</strong></article>
+        <article class="workbench-card"><span>待发送需求</span><strong>0</strong></article>
+        <article class="workbench-card"><span>待确认考勤</span><strong>8</strong></article>
+        <article class="workbench-card"><span>异常状态</span><strong>3</strong></article>
+        <article class="workbench-card"><span>待复核考勤</span><strong>2</strong></article>
+      </div>
+    </section>
+
+    <section class="embedded-view view" id="trialView" hidden aria-label="试工评估页面">
+      <iframe title="试工评估" src="otws-试工管理.html?portalEmbed=1"></iframe>
+    </section>
+
+    <main class="page view" id="attendanceView">
+      <section class="filter" id="filterPanel" aria-label="考勤记录查询条件">
+        <div class="fields" id="attendanceFilterFields">
+          <div class="field status-field">
+          <label>仓库确认状态</label>
+          <div class="status-segments" role="group" aria-label="仓库确认状态">
+              <button class="active" type="button" data-confirm="">全部</button><button type="button" data-confirm="未确认">未确认</button><button type="button" data-confirm="已确认">已确认</button><button type="button" data-confirm="已复核">已复核</button><button type="button" data-confirm="已驳回">已驳回</button>
+            </div>
+          </div>
+          <div class="field status-field">
+            <label>考勤状态</label>
+            <div class="status-segments" role="group" aria-label="考勤状态">
+              <button class="active" type="button" data-attendance-status="正常">正常</button><button class="active" type="button" data-attendance-status="异常">异常</button><button class="active" type="button" data-attendance-status="未出勤">未出勤</button>
+            </div>
+          </div>
+          <div class="field status-field">
+            <label>供应商确认状态</label>
+            <div class="status-segments" role="group" aria-label="供应商确认状态">
+              <button class="active" type="button" data-supplier-confirm="">全部</button><button type="button" data-supplier-confirm="待确认">待确认</button><button type="button" data-supplier-confirm="已确认">已确认</button><button type="button" data-supplier-confirm="待重新确认">待重新确认</button>
+            </div>
+          </div>
+          <div class="field"><label>考勤日期</label><div class="date-range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 2v6M17 2v6M3 10h18"/></svg><input id="dateFrom" type="date" aria-label="考勤开始日期"><span class="sep">-</span><input id="dateTo" type="date" aria-label="考勤结束日期"></div></div>
+          <div class="field"><label for="employeeFilter">员工</label><input id="employeeFilter" type="search" placeholder="员工+工号"></div>
+          <div class="field"><label for="supplierFilter">供应商</label><input id="supplierFilter" type="search" placeholder="请输入关键字搜索"></div>
+          <div class="field"><label for="regionFilter">区域</label><select id="regionFilter"><option value="">请选择</option><option>美西区</option><option>华南区</option></select></div>
+          <div class="field"><label for="warehouseFilter">物理仓</label><select id="warehouseFilter"><option value="">请选择</option><option>美西13号仓</option><option>深圳宝安仓</option></select></div>
+          <div class="field"><label for="groupFilter">组</label><select id="groupFilter"><option value="">请选择</option><option>入库一组</option><option>分拣二组</option></select></div>
+          <div class="field"><label for="jobFilter">工种</label><select id="jobFilter"><option value="">请选择</option><option>仓储操作员</option><option>叉车司机</option><option>分拣员</option><option>质检员</option></select></div>
+          <div class="field"><label for="shiftFilter">班次</label><input id="shiftFilter" type="search" placeholder="请输入关键字搜索"></div>
+          <div class="field"><label>总计时长</label><div class="duration-range"><input id="durationMin" type="number" min="0" step="0.25" placeholder="请输入" aria-label="最小时长"><span>-</span><input id="durationMax" type="number" min="0" step="0.25" placeholder="请输入" aria-label="最大时长"></div></div>
+          <div class="field"><label for="abnormalFilter">异常原因</label><select id="abnormalFilter"><option value="">请选择</option><option>缺首卡</option><option>缺末卡</option><option>休息未打卡</option><option>工时不足</option><option>无排班记录</option></select></div>
+          <div class="field"><label for="supplierFeedbackFilter">供应商是否反馈异常</label><select id="supplierFeedbackFilter"><option value="">请选择</option><option value="yes">是</option><option value="no">否</option></select></div>
+          <div class="field"><label for="regionCodeFilter">区域代码</label><input id="regionCodeFilter" type="search" placeholder="请输入"></div>
+          <div class="field"><label for="attendanceTypeFilter">考勤类型</label><select id="attendanceTypeFilter"><option value="">请选择</option><option>派遣考勤</option><option>串岗考勤</option><option>试工考勤</option></select></div>
+        </div>
+        <div class="filter-actions">
+          <button id="toggleFilters" type="button" aria-expanded="true" aria-controls="attendanceFilterFields">收起筛选项</button>
+          <button class="btn primary" id="query" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>查询</button>
+          <button class="btn" id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M5.5 15A8 8 0 0 0 19 9M18.5 9A8 8 0 0 0 5 15"/></svg>重置</button>
+        </div>
+      </section>
+
+      <section class="table-card" aria-label="考勤记录列表">
+        <div class="table-tools">
+          <button class="btn primary" id="updateAttendance" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M5.5 15A8 8 0 0 0 19 9M18.5 9A8 8 0 0 0 5 15"/></svg>更新考勤</button>
+          <button class="btn" id="confirmAttendance" type="button" data-requires-selection disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>确认考勤</button>
+          <button class="btn" type="button" data-action="review" data-requires-selection disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg>复核</button>
+          <button class="btn" id="makeupPunch" type="button" data-requires-selection disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>补签</button>
+          <button class="btn" type="button" data-action="rollback" data-requires-selection disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 10"/></svg>状态回退</button>
+          <button class="btn" type="button" data-action="export-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4"/></svg>导出设置</button>
+          <button class="btn" type="button" data-action="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4"/></svg>导出</button>
+          <button class="btn" type="button" data-action="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21V9m0 0 5 5m-5-5-5 5M4 7V3h16v4"/></svg>批量导入</button>
+          <button class="btn" type="button" data-action="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.5 10.5 7-4m-7 7 7 4"/></svg>共享设置</button>
+          <span class="selection-tip" id="selectionTip" hidden>未选择记录</span>
+        </div>
+        <div class="table-scroll" id="tableScroll">
+          <table id="attendanceTable"><thead><tr id="tableHead"></tr></thead><tbody id="tableBody"></tbody></table>
+        </div>
+        <div class="pager"><span id="totalText">共 0 条</span><select id="pageSize" aria-label="每页条数"><option value="10">10条/页</option><option value="20">20条/页</option></select><button id="prevPage" type="button">上一页</button><span id="pageButtons"></span><button id="nextPage" type="button">下一页</button></div>
+      </section>
+    </main>
+
+    <main class="detail-view view" id="attendanceDetailView" hidden aria-label="考勤详情">
+      <nav class="detail-breadcrumb" aria-label="面包屑"><b>首页</b><span>/</span><b>考勤管理</b><span>/</span><strong>考勤详情</strong></nav>
+      <article class="detail-sheet">
+        <section class="detail-section"><h2>个人信息</h2><div class="detail-grid" id="detailPersonalGrid"></div></section>
+        <section class="detail-section"><h2>考勤数据</h2><div class="detail-grid" id="detailAttendanceGrid"></div></section>
+        <section class="detail-section"><h2>打卡信息</h2><div class="detail-punch-summary" id="detailPunchSummary"></div></section>
+        <section class="detail-section"><h2>补签信息</h2><div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>补签类型</th><th>补签时间</th><th>补签原因</th><th>备注</th></tr></thead><tbody id="detailMakeupBody"></tbody></table></div></section>
+        <section class="detail-section"><h2>串岗信息</h2><div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>串岗开始时间</th><th>串岗结束时间</th><th>串岗时长</th><th>串岗ID</th><th>需求区域</th><th>需求物理仓</th><th>需求组</th><th>状态</th></tr></thead><tbody id="detailCrossPostBody"></tbody></table></div></section>
+        <section class="detail-section"><h2>操作日志</h2><div class="detail-table-wrap"><table class="detail-table detail-log-table"><thead><tr><th>员工名称</th><th>操作前内容</th><th>操作后内容</th><th>操作类型</th><th>操作时间</th><th>操作人</th></tr></thead><tbody id="detailLogBody"></tbody></table></div></section>
+        <div class="detail-actions"><button class="btn primary" id="backToAttendance" type="button">返回</button></div>
+      </article>
+    </main>
+  </div>
+
+  <div class="dialog" id="makeupDialog" hidden>
+    <section class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="makeupTitle">
+      <header class="dialog-head"><h2 id="makeupTitle">考勤补签</h2><button class="dialog-close" type="button" data-close="makeupDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body">
+        <div class="summary-grid" id="makeupSummary"></div>
+        <div class="form-grid">
+          <div class="form-field"><label for="makeupFirst">首打卡补签时间</label><input id="makeupFirst" type="time"></div>
+          <div class="form-field"><label for="makeupLast">末打卡补签时间</label><input id="makeupLast" type="time"></div>
+          <div class="form-field"><label for="makeupRestStart">休息开始补签时间</label><input id="makeupRestStart" type="time"></div>
+          <div class="form-field"><label for="makeupRestEnd">休息结束补签时间</label><input id="makeupRestEnd" type="time"></div>
+          <div class="form-field full"><label for="modifyReason"><span class="required">*</span>修改原因</label><textarea id="modifyReason" placeholder="请说明补签原因，保留审计记录"></textarea><span class="form-error" id="modifyReasonError" hidden>请填写修改原因</span></div>
+        </div>
+      </div>
+      <footer class="dialog-foot"><button class="btn" type="button" data-close="makeupDialog">取消</button><button class="btn primary" id="saveMakeup" type="button">保存补签</button></footer>
+    </section>
+  </div>
+
+  <div class="dialog" id="columnsDialog" hidden>
+    <section class="dialog-panel columns-panel" role="dialog" aria-modal="true" aria-labelledby="columnsTitle">
+      <header class="dialog-head"><h2 id="columnsTitle">列设置</h2><button class="dialog-close" type="button" data-close="columnsDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body"><div class="column-grid" id="columnGrid"></div></div>
+      <footer class="dialog-foot"><button class="btn" id="resetColumns" type="button">恢复默认</button><button class="btn primary" id="applyColumns" type="button">应用</button></footer>
+    </section>
+  </div>
+
+  <div class="dialog" id="exportDialog" hidden>
+    <section class="dialog-panel export-panel" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <header class="dialog-head"><h2 id="exportTitle">导出设置</h2><button class="dialog-close" type="button" data-close="exportDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body">
+        <label class="export-select-all"><input id="exportSelectAll" type="checkbox"><span>全选</span></label>
+        <div class="export-grid" id="exportGrid"></div>
+      </div>
+      <footer class="dialog-foot"><button class="btn" type="button" data-close="exportDialog">取消</button><button class="btn primary" id="saveExportSettings" type="button">确定</button></footer>
+    </section>
+  </div>
+
+  <div class="dialog" id="importDialog" hidden>
+    <section class="dialog-panel import-panel" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <header class="dialog-head"><h2 id="importTitle">批量导入</h2><button class="dialog-close" type="button" data-close="importDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body">
+        <div class="import-steps" aria-label="导入进度">
+          <div class="import-step active" id="importStepUpload"><b>1</b><span>上传文件</span></div>
+          <div class="import-step" id="importStepFinish"><b>2</b><span>导入完成</span></div>
+        </div>
+        <div id="importUploadView">
+          <section class="import-card">
+            <div class="import-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v11h12V9M9 13h6"/></svg></div>
+            <div class="import-card-content"><h3>填写导入补签的信息</h3><p>请按照数据模板的格式准备导入数据，模板中的表头名称不可更改，表头行不能删除</p><button class="import-link" id="downloadTemplate" type="button">下载模板</button></div>
+          </section>
+          <section class="import-card">
+            <div class="import-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div>
+            <div class="import-card-content"><h3>上传填好的补签表</h3><p>文件后缀名必须为 xls 或 xlsx（Excel 格式），文件大小不得大于 10M</p><input id="importFile" type="file" accept=".xls,.xlsx" hidden><button class="import-link" id="chooseImportFile" type="button">上传文件</button><span class="import-file-name" id="importFileName">未选择文件</span><div class="import-error" id="importError" hidden></div></div>
+          </section>
+        </div>
+        <div class="import-finish" id="importFinishView" hidden><div class="import-finish-mark">✓</div><h3>导入完成</h3><p id="importFinishText">补签记录已导入，系统已重新计算考勤结果。</p></div>
+      </div>
+      <footer class="dialog-foot"><button class="btn" id="restartImport" type="button" hidden>继续导入</button><button class="btn primary" id="nextImportStep" type="button" disabled>下一步</button><button class="btn primary" id="finishImport" type="button" hidden data-close="importDialog">完成</button></footer>
+    </section>
+  </div>
+
+  <div class="dialog" id="recordDialog" hidden>
+    <section class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+      <header class="dialog-head"><h2 id="recordTitle">考勤记录详情</h2><button class="dialog-close" type="button" data-close="recordDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body"><div class="record-detail-grid" id="recordDetailGrid"></div></div>
+      <footer class="dialog-foot"><button class="btn primary" type="button" data-close="recordDialog">关闭</button></footer>
+    </section>
+  </div>
+
+  <div class="dialog" id="shareDialog" hidden>
+    <section class="dialog-panel share-panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <header class="dialog-head"><h2 id="shareTitle">共享设置</h2><button class="dialog-close" type="button" data-close="shareDialog" aria-label="关闭">×</button></header>
+      <div class="dialog-body share-body">
+        <div class="share-table" role="region" aria-label="共享规则" tabindex="0"><div class="share-header"><div><span class="share-required">*</span>区域</div><div>共享信息</div><div>供应商操作</div><div>操作</div></div><div id="shareRows"></div><button class="share-add" id="addShareRule" type="button">＋ 添加</button></div>
+        <div class="share-error" id="shareError" hidden></div>
+      </div>
+      <footer class="dialog-foot"><button class="btn" type="button" data-close="shareDialog">取消</button><button class="btn primary" id="saveShareSettings" type="button">确定</button></footer>
+    </section>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const pad=n=>String(n).padStart(2,'0');
+    function localDate(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+    const today=localDate();
+    const columnDefs=[
+      ['supplierId','供应商ID',126],['supplierName','供应商名称',170],['name','姓名',110],['regionCode','区域代码',120],['employeeNo','工号',130],['employeeType','员工类型',120],['job','工种',130],['region','区域',120],['warehouse','仓库',150],['group','小组',130],['attendanceType','考勤类型',130],['attendancePlan','考勤方案',190],['shift','当天班次',200],['restStartPunch','休息开始打卡时间',170],['restEndPunch','休息结束打卡时间',170],['firstMakeup','首打卡补签时间',160],['restStartMakeup','休息开始补签时间',180],['restEndMakeup','休息结束补签时间',180],['lastMakeup','末打卡补签时间',160],['attendanceDate','考勤日期',130],['dateType','日期类型',110],['firstPunch','首打卡时间',130],['lastPunch','末打卡时间',130],['totalDuration','时长总计(H)',125],['dayHours','白班工作时长(H)',150],['afternoonHours','下午班工作时长(H)',160],['nightHours','晚班工作时长(H)',150],['workHours','工作时长总计(H)',160],['overtimeHours','加班时长总计(H)',160],['confirmStatus','仓库确认状态',130],['supplierConfirmStatus','供应商确认状态',150],['supplierRemark','供应商反馈异常',230],['supplierConfirmAccount','供应商确认账号',170],['supplierConfirmTime','供应商确认时间',195],['attendanceStatus','考勤状态',120],['abnormalReason','考勤异常原因',230],['modifyReason','修改原因',240]
+    ];
+    const exportFieldDefs=[['supplierName','供应商名称'],['supplierId','供应商ID'],['name','姓名'],['regionCode','区域代码'],['employeeNo','工号'],['employeeType','员工类型'],['job','工种'],['region','区域'],['warehouse','仓库'],['group','小组'],['attendanceType','考勤类型'],['attendanceDate','考勤日期'],['generatedAt','记录生成时间'],['workHours','工作时长'],['overtimeHours','加班时长'],['dayHours','白班工作时长'],['afternoonHours','下午班工作时长'],['nightHours','晚班工作时长'],['totalDuration','时长总计'],['shift','班次'],['attendancePlan','考勤方案'],['firstPunch','首打卡时间'],['lastPunch','末打卡时间'],['restEndMakeup','休息结束补签时间'],['firstMakeup','首打卡补签时间'],['lastMakeup','末打卡补签时间'],['restStartMakeup','休息开始补签时间'],['confirmStatus','仓库确认状态'],['supplierConfirmStatus','供应商确认状态'],['supplierRemark','供应商反馈异常'],['supplierConfirmAccount','供应商确认账号'],['supplierConfirmTime','供应商确认时间'],['attendanceStatus','考勤状态'],['abnormalReason','考勤异常原因'],['modifyReason','修改原因'],['middlePunch1','中间打卡时间1'],['middlePunch2','中间打卡时间2'],['middlePunch3','中间打卡时间3'],['restStartPunch','休息开始打卡时间'],['restEndPunch','休息结束打卡时间'],['restStartPunch2','休息开始打卡时间2'],['restEndPunch2','休息结束打卡时间2'],['restStartPunch3','休息开始打卡时间3'],['restEndPunch3','休息结束打卡时间3']];
+    const shareFieldDefs=[['name','姓名'],['employeeNo','工号'],['job','工种'],['region','区域'],['warehouse','仓库'],['group','组'],['attendanceDate','考勤日期'],['attendanceType','考勤类型'],['dayHours','白班工作时长(H)'],['nightHours','晚班工作时长(H)'],['workHours','工作时长总计(H)'],['overtimeHours','加班时长总计(H)'],['totalDuration','时长总计'],['shift','当天班次'],['firstPunch','首打卡时间'],['lastPunch','末打卡时间'],['middlePunch','中间打卡时间'],['firstMakeup','首打卡补签时间'],['lastMakeup','末打卡补签时间'],['restStartPunch','休息开始打卡时间'],['restEndPunch','休息结束打卡时间'],['restStartMakeup','休息开始补签时间'],['restEndMakeup','休息结束补签时间'],['attendanceStatus','考勤状态'],['confirmStatus','仓库确认状态'],['supplierConfirmStatus','供应商确认状态'],['modifyReason','修改原因'],['abnormalReason','考勤异常原因']];
+    const requiredShareFields=new Set(['name','employeeNo','attendanceDate','attendanceType','attendanceStatus']);
+    const defaultShareFields=['job','region','warehouse','group','totalDuration','shift','firstPunch','lastPunch','middlePunch','confirmStatus','supplierConfirmStatus','modifyReason','abnormalReason'];
+    const defaultShareRules=[{region:'FBU美西区',fields:[...defaultShareFields],timeConfirmEnabled:true,autoConfirmDays:3},{region:'肖雷雷验收专区',fields:[...defaultShareFields],timeConfirmEnabled:true,autoConfirmDays:3}];
+    const warehouseOperator='肖雷雷（zt25671）';
+    function confirmationLog(field,before,after,operation,time,operator){
+      return [`${field}：${before}`,`${field}：${after}`,operation,time,operator];
+    }
+    const makeRecord=(seed,override={})=>{
+      const record=Object.assign({
+      id:`ATT-${today.replaceAll('-','')}-${pad(seed)}`,supplierId:seed%3===0?'S00003':seed%2===0?'S00002':'S00001',supplierName:seed%3===0?'安达劳务服务':seed%2===0?'华南众合人力':'美西测试服务商',
+      name:['林晓雯','陈子豪','张晨曦','吴思远','郑可欣','许嘉诚','何欣怡','蒋浩然','罗欣悦','高宇航','唐诗涵','邓嘉怡'][seed-1],regionCode:seed%2===0?'CN-SOUTH':'US-WEST',employeeNo:`WUS18${2300+seed}`,employeeType:seed%4===0?'串岗工':'派遣员工',
+      job:seed%4===0?'叉车司机':seed%3===0?'分拣员':'仓储操作员',region:seed%2===0?'华南区':'美西区',warehouse:seed%2===0?'深圳宝安仓':'美西13号仓',group:seed%3===0?'分拣二组':'入库一组',attendanceType:seed%4===0?'串岗考勤':'派遣考勤',attendancePlan:seed%2===0?'深圳仓两班制考勤方案':'美西仓标准考勤方案',shift:seed%3===0?'14:00-22:30 下午班':'08:00-17:30 白班',
+      restStartPunch:seed%5===0?'--':'12:03',restEndPunch:seed%5===0?'--':'13:01',restStartPunch2:'--',restEndPunch2:'--',restStartPunch3:'--',restEndPunch3:'--',firstMakeup:'--',restStartMakeup:'--',restEndMakeup:'--',lastMakeup:'--',attendanceDate:today,generatedAt:`${today} 00:15:00`,dateType:'工作日',firstPunch:seed%4===0?'--':seed%3===0?'13:57':'07:56',middlePunch1:seed%5===0?'--':'12:03',middlePunch2:seed%5===0?'--':'13:01',middlePunch3:'--',middlePunch:seed%5===0?'--':'12:03 / 13:01',lastPunch:seed%6===0?'--':seed%3===0?'22:34':'17:42',totalDuration:seed%4===0?'0.00':seed%3===0?'8.62':'9.77',dayHours:seed%3===0?'0.00':'8.75',afternoonHours:seed%3===0?'8.12':'0.00',nightHours:seed%3===0?'0.50':'0.00',workHours:seed%4===0?'0.00':seed%3===0?'8.62':'8.78',overtimeHours:seed%3===0?'0.12':'0.28',confirmStatus:seed%3===0?'已确认':'未确认',supplierConfirmStatus:seed%3===0?'已确认':seed%3===1?'待确认':'待重新确认',supplierRemark:'--',attendanceStatus:seed%4===0?'异常':'正常',abnormalReason:seed%4===0?'缺首卡，系统未计算工时':'--',modifyReason:'--'
+      },override);
+      const confirmed=record.supplierConfirmStatus==='已确认',automatic=record.supplierConfirmMode==='auto';
+      const supplierEmail=`supplier-${record.supplierId.toLowerCase()}@example.com`;
+      const supplierConfirmTime=confirmed?`${automatic?today:record.attendanceDate} 10:06:42`:'--';
+      const confirmationHistory=[];
+      if(automatic){
+        confirmationHistory.push(confirmationLog('供应商确认状态','待确认','已确认','供应商确认工时',`${record.attendanceDate} 10:06:42`,supplierEmail));
+        confirmationHistory.push(confirmationLog('供应商确认状态','已确认','待重新确认','状态回退',`${record.attendanceDate} 11:30:00`,warehouseOperator));
+      }
+      if(confirmed)confirmationHistory.push(confirmationLog('供应商确认状态',automatic?'待重新确认':'待确认','已确认',automatic?'系统自动确认工时':'供应商确认工时',supplierConfirmTime,automatic?'系统':supplierEmail));
+      return {
+        ...record,
+        supplierEmail,
+        confirmationHistory,
+        supplierConfirmAccount:confirmed&&!automatic?supplierEmail:'--',
+        supplierConfirmTime
+      };
+    };
+    const records=[
+      makeRecord(1,{confirmStatus:'已确认',supplierConfirmStatus:'待确认',supplierRemark:'请仓库核对补签时间',firstMakeup:'08:00',lastMakeup:'17:30',modifyReason:'原打卡设备离线，补录实际出勤时间'}),makeRecord(2,{confirmStatus:'已复核',supplierConfirmStatus:'已确认',supplierRemark:'已确认工时无误'}),makeRecord(3,{confirmStatus:'已复核',supplierConfirmStatus:'待重新确认',supplierRemark:'供应商对加班时长有异议'}),makeRecord(4,{confirmStatus:'未确认',supplierConfirmStatus:'待确认',supplierRemark:'已联系员工补充说明',attendanceStatus:'异常',firstPunch:'08:25',abnormalReason:'迟到 25 分钟'}),makeRecord(5,{confirmStatus:'已驳回',supplierConfirmStatus:'待重新确认',supplierRemark:'供应商申请重新核对',attendanceStatus:'正常',modifyReason:'供应商申请重新核对'}),makeRecord(6,{confirmStatus:'已复核',supplierConfirmStatus:'已确认'}),makeRecord(7,{confirmStatus:'未确认',supplierConfirmStatus:'待确认',supplierRemark:'待补充休息打卡凭证',restStartPunch:'--',restEndPunch:'--',attendanceStatus:'异常',abnormalReason:'休息开始、结束未打卡'}),makeRecord(8,{confirmStatus:'已驳回',supplierConfirmStatus:'待重新确认',supplierRemark:'原始打卡记录与排班不一致',attendanceStatus:'未出勤',firstPunch:'--',lastPunch:'--',totalDuration:'0.00',workHours:'0.00',abnormalReason:'无排班记录',modifyReason:'供应商反馈原始打卡有误'}),
+      makeRecord(9,{attendanceDate:localDate(-3),confirmStatus:'已复核',supplierConfirmMode:'auto'}),makeRecord(10,{attendanceDate:localDate(-1),confirmStatus:'已确认'}),makeRecord(11,{attendanceDate:localDate(-2),attendanceStatus:'异常',abnormalReason:'工时不足'}),makeRecord(12,{attendanceDate:localDate(-2),confirmStatus:'已复核',attendanceStatus:'未出勤',abnormalReason:'无排班记录'})
+    ];
+    let selectedConfirm='',selectedSupplierConfirm='',selectedAttendanceStatuses=new Set(['正常','异常','未出勤']),selectedIds=new Set(),page=1,pageSize=10,visibleColumns=new Set(columnDefs.map(([key])=>key)),draftColumns=new Set(visibleColumns),filteredRecords=[],draftShareRules=[],draftExportFields=new Set(),currentDetailRecordId=null;
+    let exportFields=new Set(exportFieldDefs.map(([key])=>key)),selectedImportFile=null;
+    let shareRules=defaultShareRules.map(rule=>({region:rule.region,fields:[...rule.fields],timeConfirmEnabled:rule.timeConfirmEnabled,autoConfirmDays:rule.autoConfirmDays}));try{const saved=JSON.parse(localStorage.getItem('attendanceShareRulesV2')||'null');if(Array.isArray(saved)&&saved.length)shareRules=saved.map(rule=>({region:rule.region,fields:Array.isArray(rule.fields)?rule.fields:[...defaultShareFields],timeConfirmEnabled:typeof rule.timeConfirmEnabled==='boolean'?rule.timeConfirmEnabled:Array.isArray(rule.actions)?rule.actions.includes('confirm'):true,autoConfirmDays:Number.isInteger(Number(rule.autoConfirmDays))&&Number(rule.autoConfirmDays)>0?Number(rule.autoConfirmDays):3}));const savedExport=JSON.parse(localStorage.getItem('attendanceExportFields')||'null');if(Array.isArray(savedExport)&&savedExport.length)exportFields=new Set(savedExport)}catch{}
+
+    const escapeHtml=value=>String(value??'--').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const statusClass=value=>value==='异常'||value==='已驳回'?'abnormal':value==='未确认'||value==='待确认'||value==='待重新确认'?'pending':value==='已复核'?'review':value==='已确认'?'confirmed':value==='正常'?'normal':'closed';
+    function hasSupplierFeedback(record){const feedback=record.supplierRemark?.trim();return Boolean(feedback&&feedback!=='--')}
+    function getFiltered(){
+      const keyword=id=>document.getElementById(id).value.trim().toLowerCase();
+      const employee=keyword('employeeFilter'),supplier=keyword('supplierFilter'),region=keyword('regionFilter'),warehouse=keyword('warehouseFilter'),group=keyword('groupFilter'),job=keyword('jobFilter'),shift=keyword('shiftFilter'),regionCode=keyword('regionCodeFilter'),type=keyword('attendanceTypeFilter'),abnormal=keyword('abnormalFilter'),durationMin=Number(document.getElementById('durationMin').value),durationMax=Number(document.getElementById('durationMax').value),hasMin=document.getElementById('durationMin').value!=='',hasMax=document.getElementById('durationMax').value!=='',from=document.getElementById('dateFrom').value,to=document.getElementById('dateTo').value;
+      const supplierFeedback=keyword('supplierFeedbackFilter');
+      return records.filter(r=>(!supplierFeedback||hasSupplierFeedback(r)===(supplierFeedback==='yes'))&&(!selectedConfirm||r.confirmStatus===selectedConfirm)&&(!selectedSupplierConfirm||r.supplierConfirmStatus===selectedSupplierConfirm)&&selectedAttendanceStatuses.has(r.attendanceStatus)&&(!from||r.attendanceDate>=from)&&(!to||r.attendanceDate<=to)&&(!employee||`${r.name} ${r.employeeNo}`.toLowerCase().includes(employee))&&(!supplier||`${r.supplierId} ${r.supplierName}`.toLowerCase().includes(supplier))&&(!region||r.region.toLowerCase().includes(region))&&(!warehouse||r.warehouse.toLowerCase().includes(warehouse))&&(!group||r.group.toLowerCase().includes(group))&&(!job||r.job.toLowerCase().includes(job))&&(!shift||r.shift.toLowerCase().includes(shift))&&(!regionCode||r.regionCode.toLowerCase().includes(regionCode))&&(!type||r.attendanceType.toLowerCase().includes(type))&&(!abnormal||r.abnormalReason.toLowerCase().includes(abnormal))&&(!hasMin||Number(r.totalDuration)>=durationMin)&&(!hasMax||Number(r.totalDuration)<=durationMax));
+    }
+    function renderHead(){
+      const head=document.getElementById('tableHead');
+      head.innerHTML='<th class="check-col"><input id="checkAll" type="checkbox" aria-label="全选当前页"></th><th class="seq-col">序号</th>'+columnDefs.filter(([key])=>visibleColumns.has(key)).map(([key,label,width])=>`<th data-key="${key}" class="${key==='supplierId'?'supplier-id-col':key==='name'?'name-col':''}" style="width:${width}px;min-width:${width}px">${label}</th>`).join('')+'<th class="action-col"><div class="action-head"><span>操作</span><button class="column-settings-icon" id="columnSettings" type="button" title="列设置" aria-label="列设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9A1.7 1.7 0 0 0 21 10h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg></button></div></th>';
+      document.getElementById('checkAll').onchange=e=>{currentPageRows().forEach(r=>e.target.checked?selectedIds.add(r.id):selectedIds.delete(r.id));renderBody();updateSelectionTip()};
+      document.getElementById('columnSettings').onclick=openColumnSettings;
+    }
+    function currentPageRows(){return filteredRecords.slice((page-1)*pageSize,page*pageSize)}
+    function renderBody(){
+      const rows=currentPageRows(),body=document.getElementById('tableBody');
+      if(!rows.length){body.innerHTML=`<tr><td class="empty" colspan="${visibleColumns.size+3}">当前条件下暂无考勤记录，请调整筛选条件</td></tr>`;return}
+      body.innerHTML=rows.map((r,index)=>`<tr class="${selectedIds.has(r.id)?'selected':''}" data-id="${r.id}"><td class="check-col"><input class="row-check" type="checkbox" aria-label="选择 ${escapeHtml(r.name)}" ${selectedIds.has(r.id)?'checked':''}></td><td class="seq-col">${(page-1)*pageSize+index+1}</td>${columnDefs.filter(([key])=>visibleColumns.has(key)).map(([key,,width])=>{let value=escapeHtml(r[key]);if(key==='confirmStatus'||key==='supplierConfirmStatus'||key==='attendanceStatus')value=`<span class="status ${statusClass(r[key])}">${value}</span>`;return `<td data-key="${key}" class="${key==='supplierId'?'supplier-id-col':key==='name'?'name-col':key==='abnormalReason'||key==='modifyReason'||key==='supplierRemark'?'reason':''}" style="width:${width}px;min-width:${width}px">${value}</td>`}).join('')}<td class="action-col"><div class="row-actions">${rowActions(r)}</div></td></tr>`).join('');
+      body.querySelectorAll('tr[data-id]').forEach(row=>{const checkbox=row.querySelector('.row-check');checkbox.onchange=()=>{checkbox.checked?selectedIds.add(row.dataset.id):selectedIds.delete(row.dataset.id);row.classList.toggle('selected',checkbox.checked);syncMaster();updateSelectionTip()};row.ondblclick=e=>{if(!e.target.closest('input,button')){selectedIds.clear();selectedIds.add(row.dataset.id);openMakeupDialog()}}});
+      body.querySelectorAll('[data-row-action]').forEach(button=>button.onclick=e=>{e.stopPropagation();handleRowAction(button.dataset.rowAction,button.dataset.id)});
+      syncMaster();
+    }
+    function syncMaster(){const master=document.getElementById('checkAll');if(!master)return;const rows=currentPageRows();master.checked=rows.length>0&&rows.every(r=>selectedIds.has(r.id));master.indeterminate=rows.some(r=>selectedIds.has(r.id))&&!master.checked}
+    function renderPager(){
+      const pages=Math.max(1,Math.ceil(filteredRecords.length/pageSize));page=Math.min(page,pages);document.getElementById('totalText').textContent=`共 ${filteredRecords.length} 条`;document.getElementById('prevPage').disabled=page===1;document.getElementById('nextPage').disabled=page===pages;
+      const values=[...new Set([1,page-1,page,page+1,pages].filter(x=>x>=1&&x<=pages))];document.getElementById('pageButtons').innerHTML=values.map((p,i)=>`${i&&p-values[i-1]>1?'<span>…</span>':''}<button type="button" data-page="${p}" class="${p===page?'active':''}">${p}</button>`).join('');document.querySelectorAll('[data-page]').forEach(button=>button.onclick=()=>{page=Number(button.dataset.page);renderBody();renderPager()});
+    }
+    function render(){filteredRecords=getFiltered();const pages=Math.max(1,Math.ceil(filteredRecords.length/pageSize));if(page>pages)page=1;renderHead();renderBody();renderPager();updateSelectionTip()}
+    function updateSelectionTip(){
+      const chosen=selectedRecords();document.getElementById('selectionTip').textContent=chosen.length?`已选 ${chosen.length} 条`:'未选择记录';
+      document.getElementById('confirmAttendance').disabled=!chosen.length||chosen.every(record=>record.confirmStatus==='已确认'||record.confirmStatus==='已复核');
+      document.querySelector('[data-action="review"]').disabled=!chosen.length||chosen.some(record=>record.confirmStatus!=='已确认');
+      document.getElementById('makeupPunch').disabled=chosen.length!==1;
+      document.querySelector('[data-action="rollback"]').disabled=!chosen.length||chosen.every(record=>record.confirmStatus==='未确认');
+    }
+    function selectedRecords(){return records.filter(r=>selectedIds.has(r.id))}
+    function toast(message){const node=document.getElementById('toast');node.textContent=message;node.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.style.display='none',2300)}
+    function requireSelection(single=false){const chosen=selectedRecords();if(!chosen.length){toast('请先选择考勤记录');return null}if(single&&chosen.length!==1){toast('补签每次只能处理 1 条记录');return null}return chosen}
+    function rowActionButton(action,label,id,danger=false){return `<button class="row-action${danger?' danger':''}" type="button" data-row-action="${action}" data-id="${id}">${label}</button>`}
+    function rowActions(record){
+      const actions=[rowActionButton('view','查看',record.id)];
+      if(record.confirmStatus==='已复核')return actions.join('');
+      if(record.confirmStatus==='已驳回'){actions.push(rowActionButton('makeup','补签',record.id));return actions.join('')}
+      if(record.confirmStatus==='已确认'){
+        if(record.attendanceStatus==='正常')actions.push(rowActionButton('edit','编辑',record.id),rowActionButton('reject','驳回',record.id,true));
+        else actions.push(rowActionButton('makeup','补签',record.id),rowActionButton('review','复核',record.id));
+        return actions.join('');
+      }
+      if(record.attendanceStatus==='异常')actions.push(rowActionButton('makeup','补签',record.id),rowActionButton('confirm','确认',record.id));
+      else actions.push(rowActionButton('confirm','确认',record.id),rowActionButton('reject','驳回',record.id,true));
+      return actions.join('');
+    }
+    const hasPunchTime=value=>typeof value==='string'&&value.trim()&&value!=='--';
+    const finalPunch=(original,makeup)=>hasPunchTime(makeup)?makeup:original;
+    const middlePunchItems=record=>Object.entries(record)
+      .map(([key,time])=>[/^middlePunch([1-9]\d*)$/.exec(key),time])
+      .filter(([match,time])=>match&&hasPunchTime(time))
+      .sort(([a],[b])=>Number(a[1])-Number(b[1]))
+      .map(([,time],index)=>[`中间打卡${index+1}`,time]);
+    const detailItems=fields=>fields.map(([label,value,isStatus=false])=>`<div class="detail-item"><span>${label}</span><strong>${isStatus?`<span class="status ${statusClass(value)}">${escapeHtml(value)}</span>`:escapeHtml(value)}</strong></div>`).join('');
+    function renderAttendanceDetail(record){
+      document.getElementById('detailPersonalGrid').innerHTML=detailItems([
+        ['供应商名称',record.supplierName],['员工名称',record.name],['工号',record.employeeNo],['员工类型',record.employeeType],
+        ['区-仓-组',`${record.region} / ${record.warehouse} / ${record.group}`],['考勤方案',record.attendancePlan],['班次',record.shift],['工种',record.job],['区域代码',record.regionCode]
+      ]);
+      document.getElementById('detailAttendanceGrid').innerHTML=detailItems([
+        ['考勤日期',record.attendanceDate],['日期类型',record.dateType],['考勤状态',record.attendanceStatus,true],
+        ['仓库确认状态',record.confirmStatus,true],['供应商确认状态',record.supplierConfirmStatus,true],['供应商反馈异常',record.supplierRemark],['白班工作时长(H)',record.dayHours],['下午班工作时长(H)',record.afternoonHours],
+        ['晚班工作时长(H)',record.nightHours],['工作时长总计(H)',record.workHours],['加班时长总计(H)',record.overtimeHours],['时长总计(H)',record.totalDuration],
+        ['考勤异常原因',record.abnormalReason==='--'?'':record.abnormalReason],['修改原因',record.modifyReason]
+      ]);
+      document.getElementById('detailPunchSummary').innerHTML=detailItems([
+        ['首打卡',finalPunch(record.firstPunch,record.firstMakeup)],['末打卡',finalPunch(record.lastPunch,record.lastMakeup)],...middlePunchItems(record)
+      ]);
+      const makeupRows=[['首打卡',record.firstPunch,record.firstMakeup],['休息开始',record.restStartPunch,record.restStartMakeup],['休息结束',record.restEndPunch,record.restEndMakeup],['末打卡',record.lastPunch,record.lastMakeup]].filter(([, ,makeup])=>hasPunchTime(makeup));
+      document.getElementById('detailMakeupBody').innerHTML=makeupRows.length?makeupRows.map(([label,,makeup])=>`<tr><td>${label}</td><td>${escapeHtml(`${record.attendanceDate} ${makeup}`)}</td><td>${escapeHtml(record.modifyReason)}</td><td>补卡日期：${escapeHtml(record.attendanceDate)}</td></tr>`).join(''):'<tr><td class="detail-empty" colspan="4">暂无补签信息</td></tr>';
+      document.getElementById('detailCrossPostBody').innerHTML=record.attendanceType==='串岗考勤'?`<tr><td>${record.attendanceDate} 10:00</td><td>${record.attendanceDate} 12:00</td><td>2.00 H</td><td>CG-${record.id.slice(-2)}</td><td>${escapeHtml(record.region)}</td><td>${escapeHtml(record.warehouse)}</td><td>${escapeHtml(record.group)}</td><td><span class="status confirmed">已完成</span></td></tr>`:'<tr><td class="detail-empty" colspan="8">暂无数据</td></tr>';
+      const logs=[];
+      const logChange=(field,before,after,operation,time,operator)=>logs.push([record.name,`${field}：${before}`,`${field}：${after}`,operation,time,operator]);
+      logChange('考勤状态','--',record.attendanceStatus,'生成考勤',`${record.attendanceDate} 00:15:00`,'系统');
+      const warehouseStatus=record.warehouseStatusBeforeRollback??record.confirmStatus;
+      const warehouseOperation={'已确认':'仓库确认','已复核':'仓库复核','已驳回':'仓库驳回'}[warehouseStatus];
+      if(warehouseOperation)logChange('仓库确认状态',warehouseStatus==='已复核'?'已确认':'未确认',warehouseStatus,warehouseOperation,`${record.attendanceDate} 09:18:26`,warehouseOperator);
+      if(hasSupplierFeedback(record))logChange('供应商反馈异常','--',record.supplierRemark,'供应商反馈异常',`${record.attendanceDate} 10:02:15`,record.supplierEmail);
+      for(const entry of record.confirmationHistory)logs.push([record.name,...entry]);
+      if(makeupRows.length)logs.push([record.name,makeupRows.map(([label,time])=>`${label}：${time}`).join('；'),makeupRows.map(([label,,time])=>`${label}：${time}`).join('；'),'补签操作',`${record.attendanceDate} 10:41:38`,warehouseOperator]);
+      logs.sort((a,b)=>a[4].localeCompare(b[4]));
+      document.getElementById('detailLogBody').innerHTML=logs.map(row=>`<tr>${row.map(value=>`<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('');
+    }
+    function openAttendanceDetail(record){currentDetailRecordId=record.id;renderAttendanceDetail(record);openBusinessTab('attendanceDetail')}
+    function rollbackAttendance(){
+      const chosen=requireSelection();if(!chosen)return;
+      const now=new Date(),time=`${localDate()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      let changed=0;
+      for(const record of chosen){
+        if(record.confirmStatus==='未确认')continue;
+        record.warehouseStatusBeforeRollback??=record.confirmStatus;
+        record.confirmationHistory.push(confirmationLog('仓库确认状态',record.confirmStatus,'未确认','状态回退',time,warehouseOperator));
+        record.confirmStatus='未确认';
+        if(record.supplierConfirmStatus==='已确认'){
+          record.confirmationHistory.push(confirmationLog('供应商确认状态','已确认','待重新确认','状态回退',time,warehouseOperator));
+          record.supplierConfirmStatus='待重新确认';
+          record.supplierConfirmAccount=record.supplierConfirmTime='--';
+        }
+        changed++;
+        if(record.id===currentDetailRecordId)renderAttendanceDetail(record);
+      }
+      render();toast(`已回退 ${changed} 条记录至未确认`);
+    }
+    function handleRowAction(action,id){
+      const record=records.find(item=>item.id===id);if(!record)return;
+      if(action==='view'){openAttendanceDetail(record);return}
+      if(action==='makeup'||action==='edit'){selectedIds.clear();selectedIds.add(id);openMakeupDialog();return}
+      if(action==='confirm'){record.confirmStatus='已确认';toast('该考勤记录已确认')}
+      else if(action==='review'){record.confirmStatus='已复核';toast('该考勤记录已复核')}
+      else if(action==='reject'){record.confirmStatus='已驳回';if(record.modifyReason==='--')record.modifyReason='管理员驳回，待补充说明';toast('该考勤记录已驳回')}
+      render();
+    }
+    function recalculate(record){
+      const first=record.firstMakeup!=='--'?record.firstMakeup:record.firstPunch,last=record.lastMakeup!=='--'?record.lastMakeup:record.lastPunch;
+      const reasons=[];if(first==='--')reasons.push('缺首卡');if(last==='--')reasons.push('缺末卡');if(record.restStartPunch==='--'&&record.restStartMakeup==='--')reasons.push('休息开始未打卡');if(record.restEndPunch==='--'&&record.restEndMakeup==='--')reasons.push('休息结束未打卡');record.attendanceStatus=reasons.length?'异常':'正常';record.abnormalReason=reasons.join('、')||'--';if(!reasons.length&&first!=='--'&&last!=='--'){const [fh,fm]=first.split(':').map(Number),[lh,lm]=last.split(':').map(Number);let duration=(lh*60+lm-fh*60-fm)/60;if(duration<0)duration+=24;record.totalDuration=duration.toFixed(2);record.workHours=Math.max(0,duration-1).toFixed(2)}
+    }
+    function openMakeupDialog(){const chosen=requireSelection(true);if(!chosen)return;const r=chosen[0];document.getElementById('makeupSummary').innerHTML=[['员工',`${r.name}（${r.employeeNo}）`],['供应商',`${r.supplierName}（${r.supplierId}）`],['考勤日期',r.attendanceDate],['组织',`${r.region} / ${r.warehouse} / ${r.group}`],['考勤方案',r.attendancePlan],['当天班次',r.shift]].map(([label,value])=>`<div class="summary-item"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+      document.getElementById('makeupFirst').value=r.firstMakeup==='--'?'':r.firstMakeup;document.getElementById('makeupLast').value=r.lastMakeup==='--'?'':r.lastMakeup;document.getElementById('makeupRestStart').value=r.restStartMakeup==='--'?'':r.restStartMakeup;document.getElementById('makeupRestEnd').value=r.restEndMakeup==='--'?'':r.restEndMakeup;document.getElementById('modifyReason').value='';document.getElementById('modifyReasonError').hidden=true;document.getElementById('makeupDialog').hidden=false;document.getElementById('makeupFirst').focus();
+    }
+    function closeDialog(id){document.getElementById(id).hidden=true}
+    function openColumnSettings(){draftColumns=new Set(visibleColumns);renderColumnOptions();document.getElementById('columnsDialog').hidden=false}
+    function renderColumnOptions(){document.getElementById('columnGrid').innerHTML=columnDefs.map(([key,label])=>`<label class="column-option"><input type="checkbox" value="${key}" ${draftColumns.has(key)?'checked':''}><span>${label}</span></label>`).join('');document.querySelectorAll('#columnGrid input').forEach(input=>input.onchange=()=>input.checked?draftColumns.add(input.value):draftColumns.delete(input.value))}
+    function syncExportSelectAll(){const all=document.getElementById('exportSelectAll');all.checked=draftExportFields.size===exportFieldDefs.length;all.indeterminate=draftExportFields.size>0&&!all.checked}
+    function renderExportOptions(){
+      document.getElementById('exportGrid').innerHTML=exportFieldDefs.map(([key,label])=>`<label class="export-option"><input type="checkbox" value="${key}" ${draftExportFields.has(key)?'checked':''}><span>${label}</span></label>`).join('');
+      document.querySelectorAll('#exportGrid input').forEach(input=>input.onchange=()=>{input.checked?draftExportFields.add(input.value):draftExportFields.delete(input.value);syncExportSelectAll()});syncExportSelectAll();
+    }
+    function openExportDialog(){draftExportFields=new Set(exportFields);renderExportOptions();document.getElementById('exportDialog').hidden=false}
+    function saveExportSettings(){if(!draftExportFields.size){toast('请至少选择一个导出字段');return}exportFields=new Set(draftExportFields);try{localStorage.setItem('attendanceExportFields',JSON.stringify([...exportFields]))}catch{}closeDialog('exportDialog');toast(`导出设置已保存，共 ${exportFields.size} 个字段`)}
+    function resetImportDialog(){selectedImportFile=null;document.getElementById('importFile').value='';document.getElementById('importFileName').textContent='未选择文件';document.getElementById('importError').hidden=true;document.getElementById('importUploadView').hidden=false;document.getElementById('importFinishView').hidden=true;document.getElementById('importStepUpload').classList.add('active');document.getElementById('importStepFinish').classList.remove('active');document.getElementById('nextImportStep').hidden=false;document.getElementById('nextImportStep').disabled=true;document.getElementById('restartImport').hidden=true;document.getElementById('finishImport').hidden=true}
+    function openImportDialog(){resetImportDialog();document.getElementById('importDialog').hidden=false}
+    function downloadImportTemplate(){
+      const headers=['工号','考勤日期','首打卡补签时间','休息开始补签时间','休息结束补签时间','末打卡补签时间','修改原因'];
+      const sample=['WUS182301',today,'08:00','12:00','13:00','17:30','原打卡设备离线，补录实际出勤时间'];
+      const html=`<html><head><meta charset="UTF-8"></head><body><table><tr>${headers.map(value=>`<th>${value}</th>`).join('')}</tr><tr>${sample.map(value=>`<td>${value}</td>`).join('')}</tr></table></body></html>`;
+      const blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='考勤补签导入模板.xls';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);toast('考勤补签导入模板已下载');
+    }
+    function validateImportFile(file){const error=document.getElementById('importError');if(!file){return false}if(!/\.(xls|xlsx)$/i.test(file.name)){error.textContent='仅支持 xls 或 xlsx 格式的文件';error.hidden=false;return false}if(file.size>10*1024*1024){error.textContent='文件大小不能超过 10M';error.hidden=false;return false}error.hidden=true;return true}
+    function finishImportStep(){if(!selectedImportFile)return;document.getElementById('importUploadView').hidden=true;document.getElementById('importFinishView').hidden=false;document.getElementById('importFinishText').textContent=`${selectedImportFile.name} 已校验并导入，示例记录已进入待确认流程。`;document.getElementById('importStepUpload').classList.remove('active');document.getElementById('importStepFinish').classList.add('active');document.getElementById('nextImportStep').hidden=true;document.getElementById('restartImport').hidden=false;document.getElementById('finishImport').hidden=false;toast('批量导入完成')}
+    function renderShareRules(){
+      const regions=['','FBU美西区','肖雷雷验收专区','FBU美东区','华南区','华东区','欧洲区'];
+      document.getElementById('shareRows').innerHTML=draftShareRules.map((rule,index)=>{
+        const options=[...new Set([...regions,rule.region])].map(region=>`<option value="${escapeHtml(region)}" ${region===rule.region?'selected':''}>${region||'请选择区域'}</option>`).join('');
+        const fields=shareFieldDefs.map(([key,label])=>{const required=requiredShareFields.has(key),checked=required||rule.fields.includes(key);return `<label class="share-field"><input type="checkbox" data-share-index="${index}" data-share-field="${key}" ${checked?'checked':''} ${required?'disabled':''}><span>${label}</span></label>`}).join('');
+        const supplierConfig=`<div class="supplier-operation-config">
+          <div class="time-confirm-setting">
+            <div class="auto-confirm-switch-row"><span id="timeConfirmLabel${index}">确认工时</span><label class="switch-control"><input type="checkbox" role="switch" data-time-confirm-index="${index}" aria-labelledby="timeConfirmLabel${index}" aria-describedby="timeConfirmHelp${index}" ${rule.timeConfirmEnabled?'checked':''} ${!rule.region?'disabled':''}><span class="switch-track" aria-hidden="true"></span></label></div>
+            <p class="share-rule-help" id="timeConfirmHelp${index}">开启后，供应商可操作确认工时，反馈工时异常</p>
+          </div>
+          <div class="first-confirm-row${rule.timeConfirmEnabled?'':' is-disabled'}">
+            <label for="autoConfirmDays${index}">自动确认规则</label>
+            <span class="auto-confirm-expression">T + <input id="autoConfirmDays${index}" type="number" min="1" step="1" inputmode="numeric" data-auto-confirm-index="${index}" value="${escapeHtml(rule.autoConfirmDays)}" aria-label="自动确认天数" aria-describedby="autoConfirmHelp${index}" ${!rule.region||!rule.timeConfirmEnabled?'disabled':''}> 自动确认</span>
+            <div class="auto-confirm-help" id="autoConfirmHelp${index}"><p class="share-rule-help">首次确认时T=考勤日期</p><p class="share-rule-help">重新确认时T=供应商确认状态变为待重新确认的日期</p></div>
+          </div>
+        </div>`;
+        return `<div class="share-row" data-share-row="${index}"><div class="share-region-cell"><select class="share-region" data-share-region="${index}" aria-label="第 ${index+1} 条共享规则区域">${options}</select></div><div class="share-fields">${fields}</div><div>${supplierConfig}</div><div class="share-actions"><button class="share-link" type="button" data-share-copy="${index}">复制</button><button class="share-link danger" type="button" data-share-delete="${index}">删除</button></div></div>`
+      }).join('');
+      document.querySelectorAll('[data-share-region]').forEach(select=>select.onchange=()=>{const rule=draftShareRules[Number(select.dataset.shareRegion)];rule.region=select.value;document.getElementById('shareError').hidden=true;renderShareRules()});
+      document.querySelectorAll('[data-share-field]').forEach(input=>input.onchange=()=>{const rule=draftShareRules[Number(input.dataset.shareIndex)],key=input.dataset.shareField;rule.fields=input.checked?[...new Set([...rule.fields,key])]:rule.fields.filter(field=>field!==key)});
+      document.querySelectorAll('[data-time-confirm-index]').forEach(input=>input.onchange=()=>{const index=Number(input.dataset.timeConfirmIndex);draftShareRules[index].timeConfirmEnabled=input.checked;renderShareRules();if(input.checked)document.querySelector(`[data-auto-confirm-index="${index}"]`)?.focus()});
+      document.querySelectorAll('[data-auto-confirm-index]').forEach(input=>input.oninput=()=>{input.value=input.value.replace(/\D/g,'');draftShareRules[Number(input.dataset.autoConfirmIndex)].autoConfirmDays=input.value===''?'':Number(input.value);document.getElementById('shareError').hidden=true});
+      document.querySelectorAll('[data-share-copy]').forEach(button=>button.onclick=()=>{const source=draftShareRules[Number(button.dataset.shareCopy)];draftShareRules.splice(Number(button.dataset.shareCopy)+1,0,{region:'',fields:[...source.fields],timeConfirmEnabled:source.timeConfirmEnabled,autoConfirmDays:source.autoConfirmDays});renderShareRules()});
+      document.querySelectorAll('[data-share-delete]').forEach(button=>button.onclick=()=>{if(draftShareRules.length===1){toast('至少保留一条共享规则');return}draftShareRules.splice(Number(button.dataset.shareDelete),1);renderShareRules()});
+    }
+    function openShareDialog(){draftShareRules=shareRules.map(rule=>({region:rule.region,fields:[...rule.fields],timeConfirmEnabled:rule.timeConfirmEnabled,autoConfirmDays:rule.autoConfirmDays}));document.getElementById('shareError').hidden=true;renderShareRules();document.getElementById('shareDialog').hidden=false}
+    function saveShareRules(){
+      const error=document.getElementById('shareError'),regions=draftShareRules.map(rule=>rule.region);
+      if(regions.some(region=>!region)){error.textContent='请选择每条共享规则的区域';error.hidden=false;return}
+      if(new Set(regions).size!==regions.length){error.textContent='同一区域只能配置一条共享规则';error.hidden=false;return}
+      const invalidIndex=draftShareRules.findIndex(rule=>rule.timeConfirmEnabled&&(!Number.isInteger(Number(rule.autoConfirmDays))||Number(rule.autoConfirmDays)<1));
+      if(invalidIndex>=0){error.textContent='自动确认天数请输入正整数';error.hidden=false;document.querySelector(`[data-auto-confirm-index="${invalidIndex}"]`)?.focus();return}
+      shareRules=draftShareRules.map(rule=>({region:rule.region,fields:[...new Set([...rule.fields,...requiredShareFields])],timeConfirmEnabled:rule.timeConfirmEnabled,autoConfirmDays:Number(rule.autoConfirmDays)||3}));try{localStorage.setItem('attendanceShareRulesV2',JSON.stringify(shareRules))}catch{}
+      closeDialog('shareDialog');toast(`共享设置已保存，共 ${shareRules.length} 个区域`);
+    }
+    function exportCsv(){const rows=filteredRecords;if(!rows.length){toast('当前没有可导出的记录');return}const defs=exportFieldDefs.filter(([key])=>exportFields.has(key)),csv=[defs.map(([,label])=>`"${label}"`).join(','),...rows.map(r=>defs.map(([key])=>`"${String(r[key]??'--').replaceAll('"','""')}"`).join(','))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`考勤记录_${today}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);toast(`已按导出设置导出 ${rows.length} 条记录`)}
+
+    document.querySelectorAll('[data-confirm]').forEach(button=>button.onclick=()=>{selectedConfirm=button.dataset.confirm;document.querySelectorAll('[data-confirm]').forEach(item=>item.classList.toggle('active',item===button));page=1;render()});
+    document.querySelectorAll('[data-supplier-confirm]').forEach(button=>button.onclick=()=>{selectedSupplierConfirm=button.dataset.supplierConfirm;document.querySelectorAll('[data-supplier-confirm]').forEach(item=>item.classList.toggle('active',item===button));page=1;render()});
+    document.querySelectorAll('[data-attendance-status]').forEach(button=>button.onclick=()=>{const status=button.dataset.attendanceStatus;if(selectedAttendanceStatuses.has(status)){if(selectedAttendanceStatuses.size===1){toast('至少保留一个考勤状态');return}selectedAttendanceStatuses.delete(status);button.classList.remove('active')}else{selectedAttendanceStatuses.add(status);button.classList.add('active')}page=1;render()});
+    document.getElementById('query').onclick=()=>{page=1;selectedIds.clear();render();toast(`已查询到 ${filteredRecords.length} 条记录`)};
+    document.getElementById('reset').onclick=()=>{document.querySelectorAll('.fields input,.fields select').forEach(input=>input.value='');document.getElementById('dateFrom').value=today;document.getElementById('dateTo').value=today;selectedConfirm='';selectedSupplierConfirm='';selectedAttendanceStatuses=new Set(['正常','异常','未出勤']);document.querySelectorAll('[data-confirm]').forEach(button=>button.classList.toggle('active',button.dataset.confirm===''));document.querySelectorAll('[data-supplier-confirm]').forEach(button=>button.classList.toggle('active',button.dataset.supplierConfirm===''));document.querySelectorAll('[data-attendance-status]').forEach(button=>button.classList.toggle('active',selectedAttendanceStatuses.has(button.dataset.attendanceStatus)));selectedIds.clear();page=1;render()};
+    document.getElementById('pageSize').onchange=e=>{pageSize=Number(e.target.value);page=1;render()};document.getElementById('prevPage').onclick=()=>{if(page>1){page--;renderBody();renderPager()}};document.getElementById('nextPage').onclick=()=>{if(page<Math.ceil(filteredRecords.length/pageSize)){page++;renderBody();renderPager()}};
+    document.getElementById('updateAttendance').onclick=()=>{const target=selectedRecords().length?selectedRecords():filteredRecords;if(!target.length){toast('当前没有可更新的考勤记录');return}target.forEach(recalculate);render();toast(`系统已重新计算 ${target.length} 条考勤记录`)};
+    document.getElementById('confirmAttendance').onclick=()=>{const chosen=requireSelection();if(!chosen)return;chosen.forEach(r=>{r.confirmStatus='已确认'});render();toast(`已确认 ${chosen.length} 条考勤记录`)};
+    document.getElementById('makeupPunch').onclick=openMakeupDialog;
+    document.getElementById('saveMakeup').onclick=()=>{const chosen=selectedRecords()[0],reason=document.getElementById('modifyReason').value.trim();if(!chosen)return;if(!reason){document.getElementById('modifyReasonError').hidden=false;document.getElementById('modifyReason').focus();return}chosen.firstMakeup=document.getElementById('makeupFirst').value||'--';chosen.lastMakeup=document.getElementById('makeupLast').value||'--';chosen.restStartMakeup=document.getElementById('makeupRestStart').value||'--';chosen.restEndMakeup=document.getElementById('makeupRestEnd').value||'--';chosen.modifyReason=reason;recalculate(chosen);chosen.confirmStatus='未确认';closeDialog('makeupDialog');render();toast('补签已保存，记录已回到未确认状态')};
+    document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>closeDialog(button.dataset.close));document.querySelectorAll('.dialog').forEach(dialog=>dialog.onclick=e=>{if(e.target===dialog)closeDialog(dialog.id)});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dialog:not([hidden])').forEach(dialog=>closeDialog(dialog.id))});
+    document.querySelectorAll('[data-action]').forEach(button=>button.onclick=()=>{const action=button.dataset.action;if(action==='export')exportCsv();else if(action==='export-settings')openExportDialog();else if(action==='review'){const chosen=requireSelection();if(chosen){chosen.forEach(r=>r.confirmStatus='已复核');render();toast(`已复核 ${chosen.length} 条考勤记录`)}}else if(action==='rollback')rollbackAttendance();else if(action==='import')openImportDialog();else if(action==='share')openShareDialog()});
+    document.getElementById('exportSelectAll').onchange=e=>{draftExportFields=e.target.checked?new Set(exportFieldDefs.map(([key])=>key)):new Set();renderExportOptions()};document.getElementById('saveExportSettings').onclick=saveExportSettings;
+    document.getElementById('downloadTemplate').onclick=downloadImportTemplate;document.getElementById('chooseImportFile').onclick=()=>document.getElementById('importFile').click();document.getElementById('importFile').onchange=e=>{const file=e.target.files[0];selectedImportFile=validateImportFile(file)?file:null;document.getElementById('importFileName').textContent=selectedImportFile?`${selectedImportFile.name} · ${(selectedImportFile.size/1024).toFixed(1)} KB`:'未选择有效文件';document.getElementById('nextImportStep').disabled=!selectedImportFile};document.getElementById('nextImportStep').onclick=finishImportStep;document.getElementById('restartImport').onclick=resetImportDialog;
+    document.getElementById('addShareRule').onclick=()=>{draftShareRules.push({region:'',fields:[],timeConfirmEnabled:true,autoConfirmDays:3});renderShareRules()};document.getElementById('saveShareSettings').onclick=saveShareRules;
+    document.getElementById('resetColumns').onclick=()=>{draftColumns=new Set(columnDefs.map(([key])=>key));renderColumnOptions()};document.getElementById('applyColumns').onclick=()=>{if(draftColumns.size<5){toast('至少保留 5 个业务字段');return}visibleColumns=new Set(draftColumns);closeDialog('columnsDialog');render();toast('列设置已应用')};
+    const openTabs={trial:true,attendance:true,attendanceDetail:false};
+    let activeTab='attendance';
+    function activateTab(name){
+      if(name!=='home'&&!openTabs[name])return;
+      activeTab=name;
+      document.querySelectorAll('[data-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
+      document.getElementById('homeView').hidden=name!=='home';
+      document.getElementById('trialView').hidden=name!=='trial';
+      document.getElementById('attendanceView').hidden=name!=='attendance';
+      document.getElementById('attendanceDetailView').hidden=name!=='attendanceDetail';
+      document.getElementById('navHome').classList.toggle('active',name==='home');
+      document.getElementById('navLabor').classList.toggle('active',name==='trial');
+      document.getElementById('navAttendance').classList.toggle('active',name==='attendance'||name==='attendanceDetail');
+      document.querySelectorAll('.topnav details').forEach(details=>details.open=false);
+    }
+    function openBusinessTab(name){openTabs[name]=true;document.querySelector(`[data-tab="${name}"]`).hidden=false;activateTab(name)}
+    document.querySelectorAll('[data-open-tab]').forEach(button=>button.onclick=()=>activateTab(button.dataset.openTab));
+    document.querySelectorAll('[data-close-tab]').forEach(button=>button.onclick=e=>{e.stopPropagation();const name=button.dataset.closeTab;openTabs[name]=false;document.querySelector(`[data-tab="${name}"]`).hidden=true;if(activeTab===name){const order=name==='attendanceDetail'?['attendance','trial']:name==='attendance'?['attendanceDetail','trial']:['attendance','attendanceDetail'];activateTab(order.find(tab=>openTabs[tab])||'home')}});
+    document.getElementById('navHome').onclick=e=>{e.preventDefault();activateTab('home')};
+    document.getElementById('openTrialFromMenu').onclick=e=>{e.preventDefault();openBusinessTab('trial')};
+    document.getElementById('openAttendanceFromMenu').onclick=e=>{e.preventDefault();openBusinessTab('attendance')};
+    document.getElementById('backToAttendance').onclick=()=>openBusinessTab('attendance');
+    const filterPanel=document.getElementById('filterPanel');
+    const toggleFilters=document.getElementById('toggleFilters');
+    toggleFilters.onclick=()=>{
+      const expanded=!filterPanel.toggleAttribute('data-collapsed');
+      toggleFilters.setAttribute('aria-expanded',String(expanded));
+      toggleFilters.textContent=expanded?'收起筛选项':'展开筛选项';
+    };
+    document.getElementById('dateFrom').value=today;document.getElementById('dateTo').value=today;render();activateTab('attendance');
+  </script>
+  <script defer src="prototype-switcher.js"></script>
+</body>
+</html>

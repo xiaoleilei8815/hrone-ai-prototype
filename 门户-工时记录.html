@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>门户-工时记录</title>
+  <style>
+    :root{--blue:#1677ff;--blue-soft:#eef3ff;--ink:#24272d;--muted:#8c9199;--line:#e7e9ee;--page:#f4f6fc;--orange:#fa8c16;--red:#ff4d4f}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--page)}button,input,select{font:inherit}button,a{color:inherit}button{cursor:pointer}a{text-decoration:none}.icon{width:20px;height:20px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.app{height:100vh;display:flex;overflow:hidden}.sidebar{width:220px;flex:0 0 220px;background:#fff;border-right:1px solid #eceef2;display:flex;flex-direction:column}.brand{height:60px;padding:0 24px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:17px;font-weight:500;white-space:nowrap}.side-nav{padding:12px 6px;overflow:auto}.side-link,.side-heading{height:56px;display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:10px;margin:3px 0}.side-link .icon,.side-heading .icon{color:#676c73}.side-link.active{background:var(--blue-soft);color:var(--blue);font-weight:500}.side-link.active .icon{color:var(--blue)}.side-heading{justify-content:space-between}.side-heading .left{display:flex;align-items:center;gap:12px}.side-sub{padding-left:40px}.side-sub .side-link{height:54px;padding-left:17px}.side-sub .side-link:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}.side-link:not(.active):hover{background:#f7f8fa}.side-footer{margin-top:auto;padding:16px 20px;color:#9aa0a8;font-size:12px;border-top:1px solid var(--line)}
+    .workspace{min-width:0;flex:1;display:flex;flex-direction:column;padding:10px 12px 12px}.welcome{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px 12px 0 0;padding:0 16px}.welcome-title{font-size:15px;font-weight:600}.welcome-date{color:#92969c;font-size:12px;margin-top:1px}.tools{display:flex;align-items:center;gap:13px;color:#888}.tool{height:38px;min-width:38px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 12px #1a2f5d10;display:grid;place-items:center;position:relative}.tool.profile{width:auto;padding:0 14px;border-radius:22px;display:flex;gap:7px;white-space:nowrap}.badge{position:absolute;top:-5px;right:-8px;background:#ff4d55;color:#fff;border-radius:16px;padding:1px 9px;font-size:11px;font-weight:600}.page-tabs{height:42px;flex:0 0 42px;display:flex;align-items:stretch;padding:0 14px;background:#fff;border-top:1px solid #f6f7f9;border-radius:0 0 12px 12px;box-shadow:0 6px 20px rgba(28,49,91,.05);overflow-x:auto}.page-tab{height:100%;display:flex;align-items:center;gap:7px;padding:0 13px;border-bottom:3px solid transparent;white-space:nowrap;color:#42474e}.page-tab .icon{width:16px;height:16px;color:#777e86}.page-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}.page-tab.active .icon{color:var(--blue)}.tab-chevron{margin-left:auto;color:var(--blue);padding:10px 4px}.content{min-height:0;flex:1;overflow:auto;padding-top:10px}
+    .panel{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(28,49,91,.05)}.filter-panel{margin-bottom:10px}.panel-head{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}.panel-tools{display:flex;align-items:center;gap:8px}.scheme{height:34px;min-width:150px;border:1px solid #d6d9df;border-radius:6px;background:#fff;padding:0 32px 0 12px}.icon-button{width:34px;height:34px;border:1px solid #d6d9df;border-radius:6px;background:#fff;color:#69717b;display:grid;place-items:center}.icon-button:hover{border-color:var(--blue);color:var(--blue)}.icon-button .icon{width:17px;height:17px}.filter-body{padding:14px 18px 16px}.filters{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:14px 20px}.field{min-width:0}.field label{display:block;margin-bottom:7px;font-weight:500}.control,.date-range{width:100%;height:40px;border:1px solid #d7d9de;border-radius:7px;background:#fff;color:#30343a}.control{padding:0 12px}.control::placeholder{color:#b9bdc4}.date-range{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 22px;align-items:center;padding:0 10px;gap:5px}.date-range input{width:100%;min-width:0;border:0;outline:0;background:transparent}.date-range span{color:#9ba0a7;text-align:center}.date-range .icon{width:18px;height:18px;color:#a5abb3}.filter-actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.advanced{border:0;background:transparent;color:var(--blue);display:flex;align-items:center;gap:6px;padding:7px 0}.actions{display:flex;gap:8px}.btn{height:38px;padding:0 18px;border:1px solid #d5d8dd;border-radius:7px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:hover{border-color:#8dbaf8;color:var(--blue)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#0f6ee6;color:#fff}.btn .icon{width:17px;height:17px}
+    .table-card{padding-top:0}.table-toolbar{height:54px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px}.table-scroll{overflow:auto;max-height:calc(100vh - 382px);min-height:330px;border-top:1px solid #f2f3f5}table{border-collapse:separate;border-spacing:0;width:100%;min-width:2700px;font-size:13px}th,td{height:50px;padding:0 14px;border-bottom:1px solid #eceef2;text-align:left;white-space:nowrap}thead th{position:sticky;top:0;z-index:3;background:#f7f8fa;font-weight:600}tbody tr:hover td{background:#fafcff}.sticky-1,.sticky-2{position:sticky;z-index:2;background:#fff}.sticky-1{left:0;width:68px;min-width:68px;text-align:center}.sticky-2{left:68px;width:170px;min-width:170px;box-shadow:3px 0 6px rgba(34,47,68,.07)}thead .sticky-1,thead .sticky-2{z-index:5;background:#f7f8fa}.chip{display:inline-flex;align-items:center;padding:3px 10px;border:1px solid;border-radius:14px;line-height:1.3}.chip-blue{color:#1677ff;border-color:#91caff;background:#eaf4ff}.chip-orange{color:#fa8c16;border-color:#ffd591;background:#fff7e6}.chip-red{color:#ff4d4f;border-color:#ffb5b5;background:#fff1f0}.chip-gray{color:#7d838c;border-color:#d9d9d9;background:#f5f5f5}.empty-text{color:#a1a6ae}.pager{height:58px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px}.pager button,.page-size{height:34px;border:1px solid #d9dce1;border-radius:6px;background:#fff;padding:0 12px}.pager button.active{border-color:var(--blue);color:var(--blue)}.pager button:disabled{color:#c6cad0}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 18px;border-radius:7px;background:#263242;color:#fff;box-shadow:0 8px 24px #17223833;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}
+    table{min-width:2840px}.sticky-action{position:sticky;right:0;width:112px;min-width:112px;z-index:4;background:#fff;box-shadow:-3px 0 7px rgba(34,47,68,.08);text-align:center}thead .sticky-action{z-index:6;background:#f7f8fa}.row-actions{display:flex;align-items:center;justify-content:center;gap:4px}.row-action{width:30px;height:30px;border:0;border-radius:5px;background:transparent;color:var(--blue);display:grid;place-items:center}.row-action:hover,.row-action:focus-visible{background:#eaf3ff;outline:0}.row-action .icon{width:17px;height:17px}.modal-backdrop{position:fixed;inset:0;z-index:40;background:rgba(29,38,52,.42);display:grid;place-items:center;padding:24px}.modal-backdrop[hidden]{display:none}.edit-dialog{width:min(520px,calc(100vw - 32px));background:#fff;border-radius:8px;box-shadow:0 18px 55px rgba(25,35,51,.28)}.edit-head{height:54px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}.dialog-close{width:32px;height:32px;border:0;border-radius:5px;background:transparent;color:#7c838c;font-size:22px}.dialog-close:hover{background:#f2f4f7}.edit-body{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.edit-field{min-width:0}.edit-field.full{grid-column:1/-1}.edit-field label{display:block;margin-bottom:6px;font-weight:500}.edit-control{width:100%;min-height:38px;border:1px solid #d7dbe1;border-radius:6px;padding:8px 10px;background:#fff;font:inherit}.edit-control:focus{border-color:var(--blue);outline:1px solid var(--blue)}textarea.edit-control{min-height:78px;resize:vertical}.edit-control[readonly]{background:#f7f8fa;color:#7e858e}.edit-footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+    @media(max-width:1280px){.sidebar{width:190px;flex-basis:190px}.brand{padding:0 16px}.filters{grid-template-columns:repeat(2,minmax(220px,1fr))}.table-scroll{max-height:calc(100vh - 440px)}.tools{gap:7px}}
+    .icon{flex-shrink:0}
+    .welcome-copy{min-width:0;overflow-wrap:anywhere}
+    .feedback-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:0}
+    .feedback-summary dt{margin-bottom:6px;font-weight:500}
+    .feedback-summary dd{margin:0;background:#f7f8fa;overflow-wrap:anywhere}
+    .feedback-input{border:1px solid #d7dbe1;border-radius:6px;background:#fff}
+    .feedback-input:focus-within{border-color:var(--blue);outline:1px solid var(--blue)}
+    .feedback-input textarea.edit-control,.feedback-input textarea.edit-control:focus{display:block;border:0;outline:0;background:transparent}
+    .feedback-count{display:block;padding:0 10px 6px;text-align:right;color:#69717b;font-size:12px;font-variant-numeric:tabular-nums}
+    .feedback-cell{min-width:140px;max-width:220px;padding-block:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .table-card .table-toolbar{height:auto;min-height:54px;flex-wrap:wrap;gap:8px;padding-block:8px}
+    .table-toolbar .btn{white-space:nowrap}
+    .table-toolbar .btn:disabled{color:#9aa0a8;background:#f7f8fa;border-color:#e7e9ee;cursor:not-allowed}
+    .batch-feedback-trigger[data-action-tip]{cursor:not-allowed}
+    .batch-feedback-trigger .btn:disabled{pointer-events:none}
+    .action-tooltip{position:fixed;z-index:20;padding:6px 10px;border-radius:6px;background:#262626;color:#fff;font-size:13px;line-height:1.5;white-space:nowrap;box-shadow:0 4px 12px #0002;pointer-events:none}
+    .action-tooltip::after{content:"";position:absolute;left:var(--tip-arrow,50%);bottom:-4px;width:8px;height:8px;border-radius:1px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+    .action-tooltip[data-below]::after{top:-4px;bottom:auto}
+    .selection-count{margin-right:auto;color:#69717b;font-size:13px}
+    .select-cell{position:sticky;left:0;z-index:2;width:44px;min-width:44px;padding:0;text-align:center;background:#fff}
+    thead .select-cell{z-index:5;background:#f7f8fa}
+    .select-cell input{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--blue);cursor:pointer}
+    .table-card .sticky-1{left:44px;width:68px;max-width:68px}
+    .table-card .sticky-2{left:112px;width:170px;max-width:170px}
+    .batch-status{grid-column:1/-1;margin:0;color:#69717b;overflow-wrap:anywhere}
+    .batch-status[hidden],.feedback-summary[hidden]{display:none}
+    #batchDateDialog{border:0;padding:0;color:inherit;max-height:calc(100vh - 32px);overflow:auto}
+    #batchDateDialog::backdrop{background:rgba(29,38,52,.42)}
+    .batch-range-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:#69717b}
+    .batch-range-trigger[data-selected]{color:var(--ink)}
+    .batch-calendar{margin-top:8px;padding:10px 12px;border:1px solid #d7dbe1;border-radius:6px}
+    .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .calendar-nav,.calendar-day{border:0;background:transparent;color:inherit;border-radius:4px;padding:0}
+    .calendar-nav{display:grid;place-items:center;width:32px;height:32px}
+    .calendar-nav:hover,.calendar-day:hover{background:#eef3ff;color:var(--blue)}
+    .calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:2px}
+    .calendar-weekday{padding-block:4px;color:#69717b;font-size:12px}
+    .calendar-day{height:32px;font-variant-numeric:tabular-nums}
+    .calendar-day[data-in-range]{background:#eef3ff;border-radius:0}
+    .calendar-day[data-endpoint]{background:var(--blue);color:#fff}
+    .calendar-day:focus-visible,.calendar-nav:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    #applyBatchDate:disabled{opacity:.5;cursor:not-allowed}
+    .date-range{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:0 8px}
+    .date-range input{padding:0;font-size:13px}
+    .filters{grid-template-columns:minmax(250px,1fr) repeat(3,minmax(180px,1fr))}
+    @media(max-width:1280px){.filters{grid-template-columns:minmax(250px,1fr) minmax(220px,1fr)}}
+    @media(max-width:740px){.filters{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">肖雷雷验收专区服务商 ↗</div>
+    <nav class="side-nav" aria-label="门户侧边菜单">
+      <a class="side-link" href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>工作台</a>
+      <div class="side-heading"><span class="left"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M3 20h18"/></svg>派遣管理</span><span>⌄</span></div>
+      <div class="side-sub"><a class="side-link" href="门户-派遣需求.html">派遣需求</a><a class="side-link" href="门户-试工管理.html">试工评估</a></div>
+      <a class="side-link active" href="门户-工时记录.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3v3H8z"/></svg>工时记录</a>
+      <a class="side-link" href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>员工管理</a>
+      <a class="side-link" href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>操作日志</a>
+    </nav>
+    <div class="side-footer">劳务服务门户 · 演示页面</div>
+  </aside>
+  <div class="workspace">
+    <header class="welcome">
+      <div class="welcome-copy"><div class="welcome-title">欢迎回到工时记录, xiaowei@example.com</div><div class="welcome-date" id="welcomeDate"></div></div>
+      <div class="tools">
+        <button class="tool" type="button" title="搜索" aria-label="搜索"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+        <button class="tool" type="button" title="语言" aria-label="切换语言"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></button>
+        <button class="tool" type="button" title="帮助" aria-label="帮助"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 1 1 4.2 1.8c-1.2.9-1.9 1.4-1.9 2.7M12 17h.01"/></svg></button>
+        <button class="tool" type="button" title="通知" aria-label="通知"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="badge">99+</span></button>
+        <button class="tool profile" type="button"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>xiaowei@example.com</span></button>
+      </div>
+    </header>
+    <nav class="page-tabs" aria-label="门户页面菜单">
+      <a class="page-tab" href="#"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>工作台</a>
+      <a class="page-tab" href="门户-试工管理.html"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>试工评估</a>
+      <a class="page-tab" href="门户-派遣需求.html"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>派遣需求</a>
+      <a class="page-tab active" href="门户-工时记录.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>工时记录</a>
+      <span class="tab-chevron">⌄</span>
+    </nav>
+    <main class="content">
+      <section class="panel filter-panel" aria-label="工时记录查询条件">
+        <div class="panel-head">
+          <div class="panel-title"><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>查询条件</div>
+          <div class="panel-tools"><select class="scheme" aria-label="查询方案"><option>标准方案</option></select><button class="icon-button" id="saveScheme" type="button" title="保存当前方案" aria-label="保存当前方案"><svg class="icon" viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5zM8 3v6h8V3M8 21v-7h8v7"/></svg></button><button class="icon-button" id="schemeSettings" type="button" title="查询方案设置" aria-label="查询方案设置"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></button><button class="icon-button" id="deleteScheme" type="button" title="删除当前方案" aria-label="删除当前方案"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg></button></div>
+        </div>
+        <div class="filter-body">
+          <div class="filters">
+            <div class="field"><label>考勤日期</label><div class="date-range"><input id="dateFrom" type="date" aria-label="考勤开始日期"><span>→</span><input id="dateTo" type="date" aria-label="考勤结束日期"></div></div>
+            <div class="field"><label for="employee">员工</label><input class="control" id="employee" type="search" placeholder="请选择或输入姓名、工号"></div>
+            <div class="field"><label for="warehouseConfirmStatus">仓库确认状态</label><select class="control" id="warehouseConfirmStatus"><option value="">请选择</option><option>未确认</option><option>已确认</option><option>已复核</option><option>已驳回</option></select></div>
+            <div class="field"><label for="supplierConfirmStatus">供应商确认状态</label><select class="control" id="supplierConfirmStatus"><option value="">请选择</option><option>待确认</option><option>已确认</option><option>待重新确认</option></select></div>
+            <div class="field"><label for="attendanceStatus">考勤状态</label><select class="control" id="attendanceStatus"><option value="">请选择</option><option>正常</option><option>未出勤</option><option>异常</option></select></div>
+            <div class="field"><label for="attendanceType">考勤类型</label><select class="control" id="attendanceType"><option value="">请选择</option><option>派遣考勤</option><option>临时考勤</option><option>免考勤</option></select></div>
+            <div class="field"><label for="department">部门</label><input class="control" id="department" value="1仓"></div>
+          </div>
+          <div class="filter-actions"><button class="advanced" id="advancedToggle" type="button" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M7 4v6M4 17h16M16 14v6"/></svg><span>显示高级筛选</span></button><div class="actions"><button class="btn" id="reset" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>重置</button><button class="btn primary" id="query" type="button"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>查询</button></div></div>
+        </div>
+      </section>
+      <section class="panel table-card" aria-label="工时记录列表">
+        <div class="table-toolbar">
+          <span class="selection-count" id="selectionCount" role="status" hidden></span>
+          <button class="btn" id="batchConfirm" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>批量确认工时</button>
+          <span class="batch-feedback-trigger" id="batchFeedbackTrigger" data-action-tip="请先勾选数据" tabindex="0"><button class="btn" id="batchFeedback" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2m0 4h.01"/></svg>批量反馈异常</button></span>
+          <button class="btn primary" id="export" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 18v3h16v-3"/></svg>导出</button>
+        </div>
+        <div class="table-scroll"><table><colgroup><col style="width:44px"><col style="width:68px"><col style="width:170px"></colgroup><thead><tr><th class="select-cell"><input type="checkbox" id="selectAll" aria-label="全选当前列表"></th><th class="sticky-1">序号</th><th class="sticky-2">姓名</th><th>工号</th><th>编号</th><th>工种</th><th>区域</th><th>仓库</th><th>考勤日期</th><th>考勤类型</th><th>时长总计(H)</th><th>当天班次</th><th>首打卡时间</th><th>末打卡时间</th><th>中间打卡时间</th><th>考勤状态</th><th>仓库确认状态</th><th>修改原因</th><th>考勤异常原因</th><th>供应商确认状态</th><th>反馈异常</th><th class="sticky-action">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="pager"><span id="total">共15条数据</span><button disabled aria-label="上一页">‹</button><button class="active">1</button><button disabled aria-label="下一页">›</button><select class="page-size" aria-label="每页条数"><option>20 条/页</option></select></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="action-tooltip" id="actionTooltip" role="tooltip" hidden></div>
+<div class="modal-backdrop" id="editModal" hidden>
+  <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="edit-head"><span id="editTitle">反馈异常</span><button class="dialog-close" id="closeEdit" type="button" aria-label="关闭反馈异常弹窗">×</button></div>
+    <div class="edit-body">
+      <dl class="feedback-summary" id="feedbackSummary">
+        <div><dt>员工</dt><dd class="edit-control" id="editEmployee"></dd></div>
+        <div><dt>考勤日期</dt><dd class="edit-control" id="feedbackAttendanceDate"></dd></div>
+      </dl>
+      <p class="batch-status" id="batchFeedbackScope" hidden></p>
+      <div class="edit-field full"><label for="editRemark">反馈异常</label><div class="feedback-input"><textarea class="edit-control" id="editRemark" rows="4" maxlength="1000" placeholder="请输入" aria-describedby="feedbackCount"></textarea><span class="feedback-count" id="feedbackCount">0 / 1000</span></div></div>
+    </div>
+    <div class="edit-footer"><button class="btn" id="cancelEdit" type="button">取消</button><button class="btn primary" id="saveEdit" type="button">保存</button></div>
+  </section>
+</div>
+<dialog class="edit-dialog" id="batchDateDialog" aria-labelledby="batchDateTitle">
+  <form id="batchDateForm">
+    <div class="edit-head"><span id="batchDateTitle">按考勤日期批量确认</span><button class="dialog-close" id="closeBatchDate" type="button" aria-label="关闭">×</button></div>
+    <div class="edit-body">
+      <p class="batch-status" id="batchDateScope">仅处理待确认/待重新确认的数据</p>
+      <div class="edit-field full">
+        <label for="batchDateRange">考勤日期</label>
+        <button class="edit-control batch-range-trigger" id="batchDateRange" type="button" aria-expanded="false" aria-controls="batchCalendar" aria-describedby="batchDateScope" autofocus><span id="batchDateValue">请选择日期范围</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></button>
+        <div class="batch-calendar" id="batchCalendar" hidden>
+          <div class="calendar-header">
+            <button class="calendar-nav" id="batchPrevMonth" type="button" aria-label="上个月"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <strong id="batchCalendarMonth" aria-live="polite"></strong>
+            <button class="calendar-nav" id="batchNextMonth" type="button" aria-label="下个月"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="calendar-days"><span class="calendar-weekday">一</span><span class="calendar-weekday">二</span><span class="calendar-weekday">三</span><span class="calendar-weekday">四</span><span class="calendar-weekday">五</span><span class="calendar-weekday">六</span><span class="calendar-weekday">日</span></div>
+          <div class="calendar-days" id="batchCalendarDays" role="group" aria-labelledby="batchCalendarMonth"></div>
+        </div>
+      </div>
+      <p class="batch-status" id="batchDatePreview" role="status" hidden></p>
+    </div>
+    <div class="edit-footer"><button class="btn" id="cancelBatchDate" type="button">取消</button><button class="btn primary" id="applyBatchDate" type="submit">确认工时</button></div>
+  </form>
+</dialog>
+<script>
+  const byId=id=>document.getElementById(id);
+  const escapeFeedback=text=>text.replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
+  const welcomeDate=byId('welcomeDate'),dateFrom=byId('dateFrom'),dateTo=byId('dateTo'),employee=byId('employee'),warehouseConfirmStatus=byId('warehouseConfirmStatus'),supplierConfirmStatus=byId('supplierConfirmStatus'),attendanceStatus=byId('attendanceStatus'),attendanceType=byId('attendanceType'),department=byId('department'),rows=byId('rows'),total=byId('total'),toast=byId('toast');
+  const queryButton=byId('query'),resetButton=byId('reset'),advancedToggle=byId('advancedToggle'),saveScheme=byId('saveScheme'),schemeSettings=byId('schemeSettings'),deleteScheme=byId('deleteScheme'),exportButton=byId('export');
+  const editModal=byId('editModal'),editEmployee=byId('editEmployee'),feedbackAttendanceDate=byId('feedbackAttendanceDate'),editRemark=byId('editRemark'),closeEditButton=byId('closeEdit'),cancelEditButton=byId('cancelEdit'),saveEditButton=byId('saveEdit');
+  const pad=n=>String(n).padStart(2,'0');
+  const formatDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const rangeStart=new Date(today.getFullYear(),today.getMonth()-1,1);
+  dateFrom.value=formatDate(rangeStart);dateTo.value=formatDate(today);
+  welcomeDate.textContent=`今天是 ${today.getFullYear()}年${pad(today.getMonth()+1)}月${pad(today.getDate())}日 星期${'日一二三四五六'[today.getDay()]}`;
+  const dateOffset=days=>{const d=new Date(today);d.setDate(d.getDate()-days);return formatDate(d)};
+  const records=[
+    ['肖雷雷员工8号','XLL008','WT-260801','统班验收','华东','1仓',0,'派遣考勤','--','统班','--','--','--','未出勤','未确认','--','未产生有效打卡'],
+    ['肖雷雷员工6号','XLL006','WT-260802','统班验收','华东','1仓',0,'派遣考勤','--','统班','--','--','--','未出勤','未确认','--','未产生有效打卡'],
+    ['肖雷雷员工8号','XLL008','WT-260803','统班验收','华东','1仓',1,'派遣考勤','8.0','白班','08:00','17:00','12:00 / 13:00','正常','已复核','--','--'],
+    ['肖雷雷员工6号','XLL006','WT-260804','统班验收','华东','1仓',1,'派遣考勤','7.5','白班','08:12','17:10','12:05 / 13:15','异常','未确认','补录末卡','末打卡晚于班次结束时间'],
+    ['肖雷雷100','XLL100','WT-260805','分拣员','华东','1仓',2,'派遣考勤','--','下午班','--','--','--','未出勤','未确认','--','排班后未到岗'],
+    ['肖雷雷员工8号','XLL008','WT-260806','统班验收','华东','1仓',3,'派遣考勤','8.0','下午班','16:00','00:00','20:00 / 21:00','正常','已复核','--','--'],
+    ['肖雷雷员工6号','XLL006','WT-260807','统班验收','华东','1仓',3,'派遣考勤','--','下午班','--','--','--','未出勤','未确认','--','未产生有效打卡'],
+    ['肖雷雷103','XLL103','WT-260808','质检员','华东','XL验收专区',5,'临时考勤','6.0','白班','09:00','16:00','12:00 / 13:00','异常','已确认','修改班次','打卡时间与原班次不匹配'],
+    ['肖雷雷100','XLL100','WT-260809','分拣员','华东','1仓',7,'派遣考勤','--','统班','--','--','--','未出勤','未确认','--','排班后未到岗'],
+    ['肖雷雷员工8号','XLL008','WT-260810','统班验收','华东','1仓',8,'派遣考勤','8.0','白班','08:00','17:00','12:00 / 13:00','正常','已复核','--','--'],
+    ['肖雷雷员工6号','XLL006','WT-260811','统班验收','华东','1仓',10,'派遣考勤','7.8','白班','08:05','17:02','12:03 / 13:10','正常','已确认','--','--'],
+    ['肖雷雷103','XLL103','WT-260812','质检员','华东','XL验收专区',12,'临时考勤','5.5','下午班','14:30','21:00','18:00 / 19:00','异常','已退回','人工修改时长','中间打卡缺失'],
+    ['肖雷雷100','XLL100','WT-260813','分拣员','华东','1仓',16,'派遣考勤','8.0','白班','08:02','17:03','12:00 / 13:01','正常','已复核','--','--'],
+    ['肖雷雷员工6号','XLL006','WT-260814','统班验收','华东','1仓',22,'派遣考勤','--','统班','--','--','--','未出勤','未确认','--','未产生有效打卡'],
+    ['肖雷雷员工8号','XLL008','WT-260815','统班验收','华东','1仓',30,'免考勤','8.0','白班','--','--','--','正常','已确认','按免考勤规则计时','--']
+  ].map((r,index)=>{const warehouseConfirm=r[14]==='已退回'?'已驳回':r[14],supplierConfirm=warehouseConfirm==='未确认'?'待确认':warehouseConfirm==='已驳回'?'待重新确认':'已确认',remark='--';return {index:index+1,name:r[0],employeeNo:r[1],code:r[2],job:r[3],region:r[4],warehouse:r[5],date:dateOffset(r[6]),type:r[7],hours:r[8],shift:r[9],first:r[10],last:r[11],middle:r[12],status:r[13],warehouseConfirm,supplierConfirm,reason:r[15],exception:r[16],remark}});
+  let visible=[...records],matchesAppliedFilters=()=>true;
+  const selectedIds=new Set(),selectAll=byId('selectAll'),batchConfirm=byId('batchConfirm'),batchFeedback=byId('batchFeedback'),selectionCount=byId('selectionCount');
+  const batchFeedbackTrigger=byId('batchFeedbackTrigger'),actionTooltip=byId('actionTooltip');
+  let tipOwner=null;
+  const hideActionTip=()=>{
+    tipOwner?.removeAttribute('aria-describedby');
+    tipOwner=null;actionTooltip.hidden=true;
+  };
+  const showActionTip=owner=>{
+    if(!owner||owner===tipOwner)return;
+    hideActionTip();
+    tipOwner=owner;
+    actionTooltip.textContent=owner.dataset.actionTip;
+    actionTooltip.hidden=false;
+    owner.setAttribute('aria-describedby',actionTooltip.id);
+    const anchor=owner.getBoundingClientRect(),tip=actionTooltip.getBoundingClientRect();
+    const center=anchor.left+anchor.width/2,below=anchor.top<tip.height+14;
+    const left=Math.max(8,Math.min(center-tip.width/2,innerWidth-tip.width-8));
+    actionTooltip.style.left=`${left}px`;
+    actionTooltip.style.top=`${below?anchor.bottom+8:anchor.top-tip.height-8}px`;
+    actionTooltip.style.setProperty('--tip-arrow',`${center-left}px`);
+    actionTooltip.toggleAttribute('data-below',below);
+  };
+  const actionTipOwner=target=>target.closest('[data-action-tip]');
+  document.addEventListener('pointerover',event=>{if(event.pointerType!=='touch')showActionTip(actionTipOwner(event.target))});
+  document.addEventListener('pointerout',event=>{if(tipOwner?.contains(event.target)&&!tipOwner.contains(event.relatedTarget))hideActionTip()});
+  document.addEventListener('focusin',event=>{if(event.target.matches(':focus-visible'))showActionTip(actionTipOwner(event.target))});
+  document.addEventListener('focusout',event=>{if(event.target===tipOwner)hideActionTip()});
+  document.addEventListener('pointerdown',hideActionTip);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')hideActionTip()});
+  window.addEventListener('scroll',hideActionTip,true);
+  window.addEventListener('resize',hideActionTip);
+  const canConfirm=record=>['待确认','待重新确认'].includes(record.supplierConfirm);
+  const selectedRecords=()=>visible.filter(record=>selectedIds.has(record.index));
+  const updateSelection=()=>{
+    const count=selectedRecords().length;
+    selectAll.checked=count>0&&count===visible.length;
+    selectAll.indeterminate=count>0&&count<visible.length;
+    selectAll.disabled=!visible.length;
+    batchFeedback.disabled=!count;
+    if(count){
+      if(tipOwner===batchFeedbackTrigger)hideActionTip();
+      batchFeedbackTrigger.removeAttribute('data-action-tip');
+      batchFeedbackTrigger.removeAttribute('tabindex');
+    }else{
+      batchFeedbackTrigger.dataset.actionTip='请先勾选数据';
+      batchFeedbackTrigger.tabIndex=0;
+    }
+    selectionCount.hidden=!count;
+    selectionCount.textContent=count?`已选 ${count} 条`:'';
+  };
+  selectAll.addEventListener('change',()=>{
+    selectedIds.clear();
+    if(selectAll.checked)visible.forEach(record=>selectedIds.add(record.index));
+    rows.querySelectorAll('[data-select-row]').forEach(input=>{input.checked=selectAll.checked});
+    updateSelection();
+  });
+  rows.addEventListener('change',event=>{
+    const input=event.target;
+    if(!input.matches('[data-select-row]'))return;
+    const index=Number(input.dataset.selectRow);
+    if(input.checked)selectedIds.add(index);else selectedIds.delete(index);
+    updateSelection();
+  });
+  const chip=(value,type)=>`<span class="chip chip-${type}">${value}</span>`;
+  const confirmAction=index=>`<button class="row-action" type="button" data-confirm-hours="${index}" data-action-tip="确认工时" aria-label="确认工时"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></button>`;
+  const editAction=index=>`<button class="row-action" type="button" data-edit-record="${index}" data-action-tip="反馈异常" aria-label="反馈异常"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2m0 4h.01"/></svg></button>`;
+  let editingRecords=[],lastEditTrigger=null;
+  const render=()=>{
+    hideActionTip();
+    rows.innerHTML=visible.map((r,i)=>`<tr><td class="select-cell"><input type="checkbox" aria-label="选择记录 ${r.code}" data-select-row="${r.index}" ${selectedIds.has(r.index)?'checked':''}></td><td class="sticky-1">${i+1}</td><td class="sticky-2">${r.name}</td><td>${r.employeeNo}</td><td>${r.code}</td><td>${r.job}</td><td>${r.region}</td><td>${r.warehouse}</td><td>${r.date}</td><td>${r.type}</td><td>${r.hours}</td><td>${r.shift}</td><td>${r.first}</td><td>${r.last}</td><td>${r.middle}</td><td>${chip(r.status,r.status==='正常'?'blue':r.status==='异常'?'red':'orange')}</td><td>${chip(r.warehouseConfirm,r.warehouseConfirm==='已驳回'?'red':r.warehouseConfirm==='未确认'?'orange':'blue')}</td><td class="${r.reason==='--'?'empty-text':''}">${r.reason}</td><td class="${r.exception==='--'?'empty-text':''}">${r.exception}</td><td>${chip(r.supplierConfirm,r.supplierConfirm==='已确认'?'blue':'orange')}</td><td class="feedback-cell ${r.remark==='--'?'empty-text':''}">${escapeFeedback(r.remark)}</td><td class="sticky-action"><div class="row-actions">${canConfirm(r)?confirmAction(r.index):''}${editAction(r.index)}</div></td></tr>`).join('')||'<tr><td colspan="22" style="height:160px;text-align:center;color:#9aa0a8">没有符合当前条件的工时记录</td></tr>';
+    total.textContent=`共${visible.length}条数据`;
+    updateSelection();
+    document.querySelectorAll('[data-confirm-hours]').forEach(button=>button.addEventListener('click',()=>{const record=records.find(item=>item.index===Number(button.dataset.confirmHours));if(record)confirmHours([record],record)}));
+    document.querySelectorAll('[data-edit-record]').forEach(button=>button.addEventListener('click',()=>openEditRecord(Number(button.dataset.editRecord),button)));
+  };
+  const confirmHours=(targets,single=null)=>{
+    const eligible=targets.filter(canConfirm),skipped=targets.length-eligible.length;
+    if(!eligible.length){showToast('所选记录均已确认');return}
+    eligible.forEach(record=>{record.supplierConfirm='已确认';selectedIds.delete(record.index)});
+    if(!single)selectedIds.clear();
+    visible=records.filter(matchesAppliedFilters);
+    render();
+    if(single)(rows.querySelector(`[data-edit-record="${single.index}"]`)||batchConfirm).focus();
+    showToast(single?`${single.name} 的工时已确认`:`已确认 ${eligible.length} 条工时${skipped?`，跳过 ${skipped} 条已确认记录`:''}`);
+  };
+  const batchDateDialog=byId('batchDateDialog'),batchDateRange=byId('batchDateRange'),batchDateValue=byId('batchDateValue'),batchDatePreview=byId('batchDatePreview'),applyBatchDate=byId('applyBatchDate');
+  const batchCalendar=byId('batchCalendar'),batchCalendarDays=byId('batchCalendarDays'),batchCalendarMonth=byId('batchCalendarMonth');
+  let batchFrom='',batchTo='',calendarMonth;
+  const reviewBatchDate=()=>{
+    const matches=batchFrom&&batchTo?records.filter(record=>record.date>=batchFrom&&record.date<=batchTo):[];
+    const count=matches.filter(canConfirm).length,skipped=matches.length-count;
+    applyBatchDate.disabled=!count;
+    batchDateValue.textContent=batchTo?`${batchFrom} 至 ${batchTo}`:batchFrom?`${batchFrom} 至 请选择结束日期`:'请选择日期范围';
+    batchDateRange.toggleAttribute('data-selected',Boolean(batchFrom));
+    batchDatePreview.hidden=!batchTo;
+    batchDatePreview.textContent=batchTo?`按所选日期匹配所有工时记录，不受列表筛选限制。可确认 ${count} 条${skipped?`，跳过 ${skipped} 条已确认记录`:''}。`:'';
+    return count?matches:[];
+  };
+  const renderBatchCalendar=()=>{
+    const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
+    batchCalendarMonth.textContent=`${year}年${month+1}月`;
+    const offset=(calendarMonth.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+    batchCalendarDays.innerHTML='<span aria-hidden="true"></span>'.repeat(offset)+Array.from({length:days},(_,index)=>{
+      const day=index+1,date=formatDate(new Date(year,month,day)),endpoint=date===batchFrom||date===batchTo;
+      return `<button class="calendar-day" type="button" data-date="${date}" aria-label="${date}" aria-pressed="${endpoint}" ${endpoint?'data-endpoint':''} ${batchTo&&date>batchFrom&&date<batchTo?'data-in-range':''} ${date===formatDate(today)?'aria-current="date"':''}>${day}</button>`;
+    }).join('');
+  };
+  const setBatchCalendarOpen=open=>{
+    batchCalendar.hidden=!open;
+    batchDateRange.setAttribute('aria-expanded',String(open));
+    if(open){renderBatchCalendar();(batchCalendarDays.querySelector('[data-endpoint], [aria-current="date"]')||batchCalendarDays.querySelector('button')).focus({preventScroll:true})}
+  };
+  batchDateRange.addEventListener('click',()=>setBatchCalendarOpen(batchCalendar.hidden));
+  const shiftBatchMonth=delta=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);renderBatchCalendar()};
+  byId('batchPrevMonth').addEventListener('click',()=>shiftBatchMonth(-1));
+  byId('batchNextMonth').addEventListener('click',()=>shiftBatchMonth(1));
+  batchCalendarDays.addEventListener('click',event=>{
+    const date=event.target.closest('[data-date]')?.dataset.date;
+    if(!date)return;
+    if(!batchFrom||batchTo){batchFrom=date;batchTo='';renderBatchCalendar();batchCalendarDays.querySelector(`[data-date="${date}"]`).focus({preventScroll:true})}
+    else{[batchFrom,batchTo]=[batchFrom,date].sort();setBatchCalendarOpen(false);batchDateRange.focus()}
+    reviewBatchDate();
+  });
+  batchDateDialog.addEventListener('cancel',event=>{if(!batchCalendar.hidden){event.preventDefault();setBatchCalendarOpen(false);batchDateRange.focus()}});
+  batchConfirm.addEventListener('click',()=>{
+    const targets=selectedRecords();
+    if(targets.length){confirmHours(targets);return}
+    batchFrom='';batchTo='';calendarMonth=new Date(today.getFullYear(),today.getMonth(),1);
+    setBatchCalendarOpen(false);reviewBatchDate();batchDateDialog.showModal();
+  });
+  [byId('closeBatchDate'),byId('cancelBatchDate')].forEach(button=>button.addEventListener('click',()=>batchDateDialog.close()));
+  byId('batchDateForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const targets=reviewBatchDate();
+    if(!targets.length)return;
+    batchDateDialog.close();confirmHours(targets);
+  });
+  const feedbackCount=byId('feedbackCount');
+  const updateFeedbackCount=()=>{feedbackCount.textContent=`${editRemark.value.length} / ${editRemark.maxLength}`};
+  editRemark.addEventListener('input',updateFeedbackCount);
+  const openFeedback=(targets,trigger,batch=false)=>{
+    if(!targets.length)return;
+    const [record]=targets;
+    editingRecords=targets;lastEditTrigger=trigger;
+    byId('editTitle').textContent=batch?'批量反馈异常':'反馈异常';
+    byId('feedbackSummary').hidden=batch;
+    const scope=byId('batchFeedbackScope');
+    scope.hidden=!batch;
+    const existing=targets.filter(item=>item.remark!=='--').length;
+    scope.textContent=batch?`向已勾选的 ${targets.length} 条记录保存同一反馈${existing?`，其中 ${existing} 条已有反馈将被替换`:''}。`:'';
+    editEmployee.textContent=`${record.name}（${record.employeeNo}）（${record.code}）`;
+    feedbackAttendanceDate.textContent=record.date;
+    editRemark.value=batch||record.remark==='--'?'':record.remark;
+    updateFeedbackCount();editModal.hidden=false;requestAnimationFrame(()=>editRemark.focus());
+  };
+  const openEditRecord=(index,trigger)=>openFeedback(records.filter(record=>record.index===index),trigger);
+  batchFeedback.addEventListener('click',()=>openFeedback(selectedRecords(),batchFeedback,true));
+  const closeEditModal=()=>{editModal.hidden=true;editingRecords=[];lastEditTrigger?.focus();lastEditTrigger=null};
+  closeEditButton.addEventListener('click',closeEditModal);
+  cancelEditButton.addEventListener('click',closeEditModal);
+  editModal.addEventListener('click',event=>{if(event.target===editModal)closeEditModal()});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!editModal.hidden)closeEditModal()});
+  saveEditButton.addEventListener('click',()=>{
+    if(!editingRecords.length)return;
+    const text=editRemark.value.trim(),batch=lastEditTrigger===batchFeedback;
+    if(batch&&!text){showToast('请输入反馈内容');editRemark.focus();return}
+    const [{name,index}]=editingRecords,count=editingRecords.length;
+    editingRecords.forEach(record=>{record.remark=text||'--'});
+    if(batch)selectedIds.clear();
+    render();lastEditTrigger=batch?batchConfirm:rows.querySelector(`[data-edit-record="${index}"]`);
+    closeEditModal();showToast(batch?`已保存 ${count} 条异常反馈`:`${name} 的异常反馈已保存`);
+  });
+  const showToast=message=>{toast.textContent=message;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),1800)};
+  queryButton.addEventListener('click',()=>{const keyword=employee.value.trim().toLowerCase(),warehouseConfirm=warehouseConfirmStatus.value,supplierConfirm=supplierConfirmStatus.value,status=attendanceStatus.value,type=attendanceType.value,from=dateFrom.value,to=dateTo.value;matchesAppliedFilters=r=>(!keyword||`${r.name}${r.employeeNo}`.toLowerCase().includes(keyword))&&(!warehouseConfirm||r.warehouseConfirm===warehouseConfirm)&&(!supplierConfirm||r.supplierConfirm===supplierConfirm)&&(!status||r.status===status)&&(!type||r.type===type)&&(!from||r.date>=from)&&(!to||r.date<=to);selectedIds.clear();visible=records.filter(matchesAppliedFilters);render();showToast(`查询完成，共 ${visible.length} 条记录`)});
+  resetButton.addEventListener('click',()=>{dateFrom.value=formatDate(rangeStart);dateTo.value=formatDate(today);employee.value='';warehouseConfirmStatus.value='';supplierConfirmStatus.value='';attendanceStatus.value='';attendanceType.value='';department.value='1仓';matchesAppliedFilters=()=>true;selectedIds.clear();visible=[...records];render();showToast('查询条件已重置')});
+  advancedToggle.addEventListener('click',()=>{const expanded=advancedToggle.getAttribute('aria-expanded')==='true';advancedToggle.setAttribute('aria-expanded',String(!expanded));advancedToggle.querySelector('span').textContent=expanded?'显示高级筛选':'隐藏高级筛选';showToast(expanded?'已收起高级筛选':'高级筛选包含区域、仓库和班次条件')});
+  saveScheme.addEventListener('click',()=>showToast('标准方案已保存'));
+  schemeSettings.addEventListener('click',()=>showToast('当前仅配置标准方案'));
+  deleteScheme.addEventListener('click',()=>showToast('标准方案为默认方案，不能删除'));
+  exportButton.addEventListener('click',()=>{const header=['序号','姓名','工号','编号','工种','区域','仓库','考勤日期','考勤类型','时长总计(H)','当天班次','首打卡时间','末打卡时间','中间打卡时间','考勤状态','仓库确认状态','修改原因','考勤异常原因','供应商确认状态','反馈异常'];const lines=[header,...visible.map((r,i)=>[i+1,r.name,r.employeeNo,r.code,r.job,r.region,r.warehouse,r.date,r.type,r.hours,r.shift,r.first,r.last,r.middle,r.status,r.warehouseConfirm,r.reason,r.exception,r.supplierConfirm,r.remark])].map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(','));const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`工时记录-${formatDate(today)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),0);showToast(`已导出 ${visible.length} 条记录`)});
+  render();
+</script>
+<script defer src="prototype-switcher.js"></script>
+</body>
+</html>

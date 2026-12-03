@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>考勤记录·用户旅程</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#263247;font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1120px;margin:40px auto;padding:0 24px}.eyebrow{color:#3698ee;letter-spacing:1px;font-size:12px}h1{font-size:29px;margin:4px 0}p{color:#748095}.card{background:#fff;border:1px solid #e4e9f0;border-radius:8px;padding:22px;margin:18px 0}.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.step{padding:14px;background:#f7faff;border:1px solid #e4edf8;border-radius:6px;overflow-wrap:anywhere}.step b{display:block;color:#268bdf;margin-bottom:5px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid #edf0f4}th{background:#f7f9fc;color:#6a7585;font-weight:600}a{color:#268bdf;text-decoration:none}.result{font-weight:700;color:#c77514}@media(max-width:760px){main{padding:0 14px;margin:24px auto}.steps{grid-template-columns:1fr}table{display:block;overflow:auto}}
+  </style>
+</head>
+<body><main>
+  <div class="eyebrow">HRONE / 考勤管理 / PC 业务评审</div>
+  <h1>考勤记录·用户旅程</h1>
+  <p>面向考勤管理员和现场主管，从系统自动汇总打卡记录开始，经异常识别、人工补签、确认与复核，最终形成可追溯的考勤结果。</p>
+  <section class="card"><h2>角色 × 业务场景：每日考勤确认</h2><div class="steps">
+    <div class="step"><b>01　系统触发</b>打卡数据与排班进入日考勤计算。<br>系统自动动作：汇总、计算、识别异常。</div>
+    <div class="step"><b>02　管理员查询</b>按日期、员工、供应商和状态查看当日记录。<br>状态：待确认 / 已确认 / 已复核。</div>
+    <div class="step"><b>03　异常处理</b>现场主管核对缺卡或休息未打卡，必要时补签并填写修改原因。</div>
+    <div class="step"><b>04　确认与复核</b>考勤管理员批量确认，区域负责人复核。<br>系统保留补签及状态变更痕迹。</div>
+    <div class="step"><b>05　结果闭环</b>系统将已复核记录提供给核算与报账。<br>异常未解决时仍保留在待处理范围。</div>
+  </div></section>
+  <section class="card"><h2>页面、动作与责任</h2><table><thead><tr><th>步骤 / 前置条件</th><th>用户动作</th><th>系统动作与状态</th><th>下一责任人 / 触达</th></tr></thead><tbody>
+    <tr><td>考勤日结算完成</td><td><a href="otws-考勤记录.html">进入 OTWS-考勤记录</a></td><td>默认查询当天，显示正常和异常记录</td><td>考勤管理员</td></tr>
+    <tr><td>存在缺卡或时长异常</td><td>选中记录并补签，填写修改原因</td><td>重新计算工时，记录回到“待确认”</td><td>考勤管理员继续核对</td></tr>
+    <tr><td>考勤结果无异议</td><td>批量确认考勤</td><td>状态更新为“已确认”</td><td>区域负责人复核</td></tr>
+    <tr><td>已确认记录</td><td>复核或回退状态</td><td>复核后进入核算；回退则恢复待确认</td><td>核算专员 / 考勤管理员</td></tr>
+    <tr><td>需要对账或归档</td><td>设置导出列并导出当前查询结果</td><td>仅导出当前筛选范围与已选列</td><td>当前管理员归档或传递</td></tr>
+  </tbody></table></section>
+  <section class="card"><h2>范围、假设与自检</h2><ul>
+    <li>原型使用动态当天日期生成示例数据，默认筛选首次打开即可显示记录。</li><li>补签、确认、复核与状态回退为演示交互；真实权限、审批人和通知渠道需由业务确认。</li><li>补签弹窗将字段标签与字段值分行展示，长文本自然换行，不截断。</li>
+  </ul><table><thead><tr><th>检查项</th><th>结果</th><th>页面或交互证据</th></tr></thead><tbody>
+    <tr><td>用户视角</td><td>通过</td><td>从系统计算、异常处理到确认复核的完整旅程。</td></tr><tr><td>高保真前端</td><td>通过</td><td>可筛选、选择、补签、更新、确认、复核、回退、设置列与导出。</td></tr><tr><td>控件平铺</td><td>通过</td><td>确认状态为高频少量选项，使用分段控件；工种和异常原因选项较多，使用下拉。</td></tr><tr><td>页面少穿透</td><td>通过</td><td>查询与批量动作在同页完成；补签因为是独立编辑任务使用弹窗。</td></tr><tr><td>文案低理解成本</td><td>通过</td><td>按考勤业务用语呈现字段、状态、错误和结果反馈。</td></tr><tr><td>规则与自动化</td><td>通过</td><td>系统自动计算工时和识别缺卡，人工只处理补签、确认和复核。</td></tr><tr><td>通知和待办职责</td><td>无法判断</td><td>需求未给定消息渠道和责任人映射；未处理记录不会因查看而消失。</td></tr>
+  </tbody></table><p class="result">自检结论：需修改后评审（需确认通知待办职责与真实权限矩阵）。规范快照：HRONE 2026-08-04。</p></section>
+</main><script defer src="prototype-switcher.js"></script></body></html>
