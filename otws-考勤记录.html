@@ -102,6 +102,13 @@
     .seq-col{width:58px;min-width:58px;text-align:center}
     .supplier-id-col{width:126px;min-width:126px}
     .name-col{width:110px;min-width:110px}
+    #attendanceTable :is(.check-col,.seq-col,.name-col,[data-key="employeeNo"]){position:sticky;z-index:7}
+    #attendanceTable .check-col{left:0}
+    #attendanceTable .seq-col{left:var(--seq-left,48px)}
+    #attendanceTable .name-col{left:var(--name-left,106px)}
+    #attendanceTable [data-key="employeeNo"]{left:var(--employee-left,216px)}
+    #attendanceTable thead :is(.check-col,.seq-col,.name-col,[data-key="employeeNo"]){z-index:12}
+    #attendanceTable :is([data-key="employeeNo"],.name-col:not(:has(+[data-key="employeeNo"])),.seq-col:not(:has(+ :is(.name-col,[data-key="employeeNo"])))){box-shadow:3px 0 6px rgba(38,59,85,.08)}
     thead .check-col,thead .seq-col,thead .supplier-id-col,thead .name-col{background:#f2f3f5}
     tbody tr:nth-child(even) .check-col,tbody tr:nth-child(even) .seq-col,tbody tr:nth-child(even) .supplier-id-col,tbody tr:nth-child(even) .name-col{background:#fbfcfd}
     tbody tr:hover .check-col,tbody tr:hover .seq-col,tbody tr:hover .supplier-id-col,tbody tr:hover .name-col{background:#f4f9ff}
@@ -426,7 +433,7 @@
     function localDate(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
     const today=localDate();
     const columnDefs=[
-      ['supplierId','供应商ID',126],['supplierName','供应商名称',170],['name','姓名',110],['regionCode','区域代码',120],['employeeNo','工号',130],['employeeType','员工类型',120],['job','工种',130],['region','区域',120],['warehouse','仓库',150],['group','小组',130],['attendanceType','考勤类型',130],['attendancePlan','考勤方案',190],['shift','当天班次',200],['restStartPunch','休息开始打卡时间',170],['restEndPunch','休息结束打卡时间',170],['firstMakeup','首打卡补签时间',160],['restStartMakeup','休息开始补签时间',180],['restEndMakeup','休息结束补签时间',180],['lastMakeup','末打卡补签时间',160],['attendanceDate','考勤日期',130],['dateType','日期类型',110],['firstPunch','首打卡时间',130],['lastPunch','末打卡时间',130],['totalDuration','时长总计(H)',125],['dayHours','白班工作时长(H)',150],['afternoonHours','下午班工作时长(H)',160],['nightHours','晚班工作时长(H)',150],['workHours','工作时长总计(H)',160],['overtimeHours','加班时长总计(H)',160],['confirmStatus','仓库确认状态',130],['supplierConfirmStatus','供应商确认状态',150],['supplierRemark','供应商反馈异常',230],['supplierConfirmAccount','供应商确认账号',170],['supplierConfirmTime','供应商确认时间',195],['attendanceStatus','考勤状态',120],['abnormalReason','考勤异常原因',230],['modifyReason','修改原因',240]
+      ['name','姓名',110],['employeeNo','工号',130],['supplierId','供应商ID',126],['supplierName','供应商名称',170],['regionCode','区域代码',120],['employeeType','员工类型',120],['job','工种',130],['region','区域',120],['warehouse','仓库',150],['group','小组',130],['attendanceType','考勤类型',130],['attendancePlan','考勤方案',190],['shift','当天班次',200],['restStartPunch','休息开始打卡时间',170],['restEndPunch','休息结束打卡时间',170],['firstMakeup','首打卡补签时间',160],['restStartMakeup','休息开始补签时间',180],['restEndMakeup','休息结束补签时间',180],['lastMakeup','末打卡补签时间',160],['attendanceDate','考勤日期',130],['dateType','日期类型',110],['firstPunch','首打卡时间',130],['lastPunch','末打卡时间',130],['totalDuration','时长总计(H)',125],['dayHours','白班工作时长(H)',150],['afternoonHours','下午班工作时长(H)',160],['nightHours','晚班工作时长(H)',150],['workHours','工作时长总计(H)',160],['overtimeHours','加班时长总计(H)',160],['confirmStatus','仓库确认状态',130],['supplierConfirmStatus','供应商确认状态',150],['supplierRemark','供应商反馈异常',230],['supplierConfirmAccount','供应商确认账号',170],['supplierConfirmTime','供应商确认时间',195],['attendanceStatus','考勤状态',120],['abnormalReason','考勤异常原因',230],['modifyReason','修改原因',240]
     ];
     const exportFieldDefs=[['supplierName','供应商名称'],['supplierId','供应商ID'],['name','姓名'],['regionCode','区域代码'],['employeeNo','工号'],['employeeType','员工类型'],['job','工种'],['region','区域'],['warehouse','仓库'],['group','小组'],['attendanceType','考勤类型'],['attendanceDate','考勤日期'],['generatedAt','记录生成时间'],['workHours','工作时长'],['overtimeHours','加班时长'],['dayHours','白班工作时长'],['afternoonHours','下午班工作时长'],['nightHours','晚班工作时长'],['totalDuration','时长总计'],['shift','班次'],['attendancePlan','考勤方案'],['firstPunch','首打卡时间'],['lastPunch','末打卡时间'],['restEndMakeup','休息结束补签时间'],['firstMakeup','首打卡补签时间'],['lastMakeup','末打卡补签时间'],['restStartMakeup','休息开始补签时间'],['confirmStatus','仓库确认状态'],['supplierConfirmStatus','供应商确认状态'],['supplierRemark','供应商反馈异常'],['supplierConfirmAccount','供应商确认账号'],['supplierConfirmTime','供应商确认时间'],['attendanceStatus','考勤状态'],['abnormalReason','考勤异常原因'],['modifyReason','修改原因'],['middlePunch1','中间打卡时间1'],['middlePunch2','中间打卡时间2'],['middlePunch3','中间打卡时间3'],['restStartPunch','休息开始打卡时间'],['restEndPunch','休息结束打卡时间'],['restStartPunch2','休息开始打卡时间2'],['restEndPunch2','休息结束打卡时间2'],['restStartPunch3','休息开始打卡时间3'],['restEndPunch3','休息结束打卡时间3']];
     const shareFieldDefs=[['name','姓名'],['employeeNo','工号'],['job','工种'],['region','区域'],['warehouse','仓库'],['group','组'],['attendanceDate','考勤日期'],['attendanceType','考勤类型'],['dayHours','白班工作时长(H)'],['nightHours','晚班工作时长(H)'],['workHours','工作时长总计(H)'],['overtimeHours','加班时长总计(H)'],['totalDuration','时长总计'],['shift','当天班次'],['firstPunch','首打卡时间'],['lastPunch','末打卡时间'],['middlePunch','中间打卡时间'],['firstMakeup','首打卡补签时间'],['lastMakeup','末打卡补签时间'],['restStartPunch','休息开始打卡时间'],['restEndPunch','休息结束打卡时间'],['restStartMakeup','休息开始补签时间'],['restEndMakeup','休息结束补签时间'],['attendanceStatus','考勤状态'],['confirmStatus','仓库确认状态'],['supplierConfirmStatus','供应商确认状态'],['modifyReason','修改原因'],['abnormalReason','考勤异常原因']];
@@ -483,7 +490,18 @@
       head.innerHTML='<th class="check-col"><input id="checkAll" type="checkbox" aria-label="全选当前页"></th><th class="seq-col">序号</th>'+columnDefs.filter(([key])=>visibleColumns.has(key)).map(([key,label,width])=>`<th data-key="${key}" class="${key==='supplierId'?'supplier-id-col':key==='name'?'name-col':''}" style="width:${width}px;min-width:${width}px">${label}</th>`).join('')+'<th class="action-col"><div class="action-head"><span>操作</span><button class="column-settings-icon" id="columnSettings" type="button" title="列设置" aria-label="列设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9A1.7 1.7 0 0 0 21 10h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg></button></div></th>';
       document.getElementById('checkAll').onchange=e=>{currentPageRows().forEach(r=>e.target.checked?selectedIds.add(r.id):selectedIds.delete(r.id));renderBody();updateSelectionTip()};
       document.getElementById('columnSettings').onclick=openColumnSettings;
+      syncFrozenColumnOffsets();
     }
+    function syncFrozenColumnOffsets(){
+      const head=document.getElementById('tableHead'),table=document.getElementById('attendanceTable');
+      const width=selector=>head.querySelector(selector)?.getBoundingClientRect().width??0;
+      let left=width('.check-col');
+      for(const [selector,property] of [['.seq-col','--seq-left'],['.name-col','--name-left'],['[data-key="employeeNo"]','--employee-left']]){
+        table.style.setProperty(property,`${left}px`);
+        left+=width(selector);
+      }
+    }
+    new ResizeObserver(syncFrozenColumnOffsets).observe(document.getElementById('tableHead'));
     function currentPageRows(){return filteredRecords.slice((page-1)*pageSize,page*pageSize)}
     function renderBody(){
       const rows=currentPageRows(),body=document.getElementById('tableBody');

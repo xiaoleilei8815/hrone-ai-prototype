@@ -17,6 +17,16 @@
     .feedback-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:0}
     .feedback-summary dt{margin-bottom:6px;font-weight:500}
     .feedback-summary dd{margin:0;background:#f7f8fa;overflow-wrap:anywhere}
+    #editModal .edit-dialog{max-height:calc(100dvh - 48px);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+    #editModal .edit-body{overflow:auto}
+    .feedback-types{grid-column:1/-1;min-width:0;margin:0;padding:0;border:0}
+    .feedback-types legend{padding:0;margin-bottom:8px;font-weight:600}
+    .feedback-options{display:grid;gap:6px}
+    .feedback-options label{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid #e1e6ee;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}
+    .feedback-options label:has(input:checked){border-color:#9fc5f8;background:#f1f7ff;color:#164f93}
+    .feedback-options input{flex-shrink:0;margin:0;accent-color:var(--blue)}
+    .feedback-item .feedback-input{margin:6px 0 4px 20px}
+    .feedback-item textarea.edit-control{min-height:54px}
     .feedback-input{border:1px solid #d7dbe1;border-radius:6px;background:#fff}
     .feedback-input:focus-within{border-color:var(--blue);outline:1px solid var(--blue)}
     .feedback-input textarea.edit-control,.feedback-input textarea.edit-control:focus{display:block;border:0;outline:0;background:transparent}
@@ -34,12 +44,29 @@
     .select-cell{position:sticky;left:0;z-index:2;width:44px;min-width:44px;padding:0;text-align:center;background:#fff}
     thead .select-cell{z-index:5;background:#f7f8fa}
     .select-cell input{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--blue);cursor:pointer}
+    .select-cell input:disabled{cursor:not-allowed}
     .table-card .sticky-1{left:44px;width:68px;max-width:68px}
-    .table-card .sticky-2{left:112px;width:170px;max-width:170px}
+    .table-card .sticky-2{left:112px;width:170px;max-width:170px;box-shadow:none}
+    .sticky-3{position:sticky;left:282px;width:102px;min-width:102px;max-width:102px;z-index:2;background:#fff;box-shadow:3px 0 6px rgba(34,47,68,.07)}
+    thead .sticky-3{z-index:5;background:#f7f8fa}
     .batch-status{grid-column:1/-1;margin:0;color:#69717b;overflow-wrap:anywhere}
     .batch-status[hidden],.feedback-summary[hidden]{display:none}
-    #batchDateDialog{border:0;padding:0;color:inherit;max-height:calc(100vh - 32px);overflow:auto}
-    #batchDateDialog::backdrop{background:rgba(29,38,52,.42)}
+    dialog.edit-dialog{border:0;padding:0;color:inherit;max-height:calc(100vh - 32px);overflow:auto}
+    dialog.edit-dialog::backdrop{background:rgba(29,38,52,.42)}
+    .hours-stats{margin:0 14px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e3e8ef;border-radius:6px;background:#f8faff;overflow:hidden}
+    .hours-stat{min-width:0;padding:9px 12px;border:0;background:transparent;text-align:left;overflow-wrap:anywhere}
+    .hours-stat+.hours-stat{border-inline-start:1px solid #e3e8ef}
+    .hours-stat:hover{background:#f0f5ff}
+    .hours-stat[aria-pressed="true"]{background:#eaf3ff;box-shadow:inset 0 -2px var(--blue)}
+    .hours-stat:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+    .hours-stat-label{display:block;color:#596370;font-size:13px}
+    .hours-stat[aria-pressed="true"] .hours-stat-label{color:#145bb2;font-weight:600}
+    .hours-stat-value{display:block;margin-top:3px;font-size:21px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+    .hours-stat[data-state="已确认"] .hours-stat-value{color:#1671d9}
+    .hours-stat[data-state="待确认"] .hours-stat-value{color:#9c570c}
+    @media(max-width:640px){.hours-stats{grid-template-columns:minmax(0,1fr)}.hours-stat+.hours-stat{border-inline-start:0;border-top:1px solid #e3e8ef}}
+    #rows tr[data-awaiting-confirmation]>td{background:#fff1f0}
+    #rows tr[data-awaiting-confirmation]:hover>td{background:#ffe9e7}
     .batch-range-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:#69717b}
     .batch-range-trigger[data-selected]{color:var(--ink)}
     .batch-calendar{margin-top:8px;padding:10px 12px;border:1px solid #d7dbe1;border-radius:6px}
@@ -104,7 +131,7 @@
             <div class="field"><label>考勤日期</label><div class="date-range"><input id="dateFrom" type="date" aria-label="考勤开始日期"><span>→</span><input id="dateTo" type="date" aria-label="考勤结束日期"></div></div>
             <div class="field"><label for="employee">员工</label><input class="control" id="employee" type="search" placeholder="请选择或输入姓名、工号"></div>
             <div class="field"><label for="warehouseConfirmStatus">仓库确认状态</label><select class="control" id="warehouseConfirmStatus"><option value="">请选择</option><option>未确认</option><option>已确认</option><option>已复核</option><option>已驳回</option></select></div>
-            <div class="field"><label for="supplierConfirmStatus">供应商确认状态</label><select class="control" id="supplierConfirmStatus"><option value="">请选择</option><option>待确认</option><option>已确认</option><option>待重新确认</option></select></div>
+            <div class="field"><label for="feedbackStatus">是否反馈异常</label><select class="control" id="feedbackStatus"><option value="">不限</option><option value="yes">是</option><option value="no">否</option></select></div>
             <div class="field"><label for="attendanceStatus">考勤状态</label><select class="control" id="attendanceStatus"><option value="">请选择</option><option>正常</option><option>未出勤</option><option>异常</option></select></div>
             <div class="field"><label for="attendanceType">考勤类型</label><select class="control" id="attendanceType"><option value="">请选择</option><option>派遣考勤</option><option>临时考勤</option><option>免考勤</option></select></div>
             <div class="field"><label for="department">部门</label><input class="control" id="department" value="1仓"></div>
@@ -119,8 +146,13 @@
           <span class="batch-feedback-trigger" id="batchFeedbackTrigger" data-action-tip="请先勾选数据" tabindex="0"><button class="btn" id="batchFeedback" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2m0 4h.01"/></svg>批量反馈异常</button></span>
           <button class="btn primary" id="export" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 18v3h16v-3"/></svg>导出</button>
         </div>
-        <div class="table-scroll"><table><colgroup><col style="width:44px"><col style="width:68px"><col style="width:170px"></colgroup><thead><tr><th class="select-cell"><input type="checkbox" id="selectAll" aria-label="全选当前列表"></th><th class="sticky-1">序号</th><th class="sticky-2">姓名</th><th>工号</th><th>编号</th><th>工种</th><th>区域</th><th>仓库</th><th>考勤日期</th><th>考勤类型</th><th>时长总计(H)</th><th>当天班次</th><th>首打卡时间</th><th>末打卡时间</th><th>中间打卡时间</th><th>考勤状态</th><th>仓库确认状态</th><th>修改原因</th><th>考勤异常原因</th><th>供应商确认状态</th><th>反馈异常</th><th class="sticky-action">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
-        <div class="pager"><span id="total">共15条数据</span><button disabled aria-label="上一页">‹</button><button class="active">1</button><button disabled aria-label="下一页">›</button><select class="page-size" aria-label="每页条数"><option>20 条/页</option></select></div>
+        <div class="hours-stats" role="group" aria-label="当前查询结果统计">
+          <button class="hours-stat" type="button" data-state="" aria-pressed="true" aria-controls="rows"><span class="hours-stat-label">总计</span><span class="hours-stat-value">0条；0小时</span></button>
+          <button class="hours-stat" type="button" data-state="待确认" aria-pressed="false" aria-controls="rows"><span class="hours-stat-label">待确认/待重新确认</span><span class="hours-stat-value">0条；0小时</span></button>
+          <button class="hours-stat" type="button" data-state="已确认" aria-pressed="false" aria-controls="rows"><span class="hours-stat-label">已确认</span><span class="hours-stat-value">0条；0小时</span></button>
+        </div>
+        <div class="table-scroll"><table><colgroup><col style="width:44px"><col style="width:68px"><col style="width:170px"><col style="width:102px"></colgroup><thead><tr><th class="select-cell"><input type="checkbox" id="selectAll" aria-label="全选当前列表"></th><th class="sticky-1">序号</th><th class="sticky-2">姓名</th><th class="sticky-3">工号</th><th>编号</th><th>供应商确认状态</th><th>反馈异常</th><th>工种</th><th>区域</th><th>仓库</th><th>考勤日期</th><th>考勤类型</th><th>时长总计(H)</th><th>当天班次</th><th>首打卡时间</th><th>末打卡时间</th><th>中间打卡时间</th><th>考勤状态</th><th>仓库确认状态</th><th>修改原因</th><th>考勤异常原因</th><th class="sticky-action">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="pager"><span id="total" role="status">共15条数据</span><button disabled aria-label="上一页">‹</button><button class="active">1</button><button disabled aria-label="下一页">›</button><select class="page-size" aria-label="每页条数"><option>20 条/页</option></select></div>
       </section>
     </main>
   </div>
@@ -136,7 +168,15 @@
         <div><dt>考勤日期</dt><dd class="edit-control" id="feedbackAttendanceDate"></dd></div>
       </dl>
       <p class="batch-status" id="batchFeedbackScope" hidden></p>
-      <div class="edit-field full"><label for="editRemark">反馈异常</label><div class="feedback-input"><textarea class="edit-control" id="editRemark" rows="4" maxlength="1000" placeholder="请输入" aria-describedby="feedbackCount"></textarea><span class="feedback-count" id="feedbackCount">0 / 1000</span></div></div>
+      <fieldset class="feedback-types"><legend>问题类型（可多选）</legend><div class="feedback-options" id="feedbackOptions">
+        <label><input type="checkbox" value="物理仓">物理仓</label>
+        <label><input type="checkbox" value="首打卡">首打卡</label>
+        <label><input type="checkbox" value="末打卡">末打卡</label>
+        <label><input type="checkbox" value="工作时长总计">工作时长总计</label>
+        <label><input type="checkbox" value="加班时长总计">加班时长总计</label>
+        <label><input type="checkbox" value="时长总计">时长总计</label>
+        <label><input type="checkbox" value="其他">其他</label>
+      </div></fieldset>
     </div>
     <div class="edit-footer"><button class="btn" id="cancelEdit" type="button">取消</button><button class="btn primary" id="saveEdit" type="button">保存</button></div>
   </section>
@@ -145,10 +185,9 @@
   <form id="batchDateForm">
     <div class="edit-head"><span id="batchDateTitle">按考勤日期批量确认</span><button class="dialog-close" id="closeBatchDate" type="button" aria-label="关闭">×</button></div>
     <div class="edit-body">
-      <p class="batch-status" id="batchDateScope">仅处理待确认/待重新确认的数据</p>
       <div class="edit-field full">
         <label for="batchDateRange">考勤日期</label>
-        <button class="edit-control batch-range-trigger" id="batchDateRange" type="button" aria-expanded="false" aria-controls="batchCalendar" aria-describedby="batchDateScope" autofocus><span id="batchDateValue">请选择日期范围</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></button>
+        <button class="edit-control batch-range-trigger" id="batchDateRange" type="button" aria-expanded="false" aria-controls="batchCalendar" autofocus><span id="batchDateValue">请选择日期范围</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></button>
         <div class="batch-calendar" id="batchCalendar" hidden>
           <div class="calendar-header">
             <button class="calendar-nav" id="batchPrevMonth" type="button" aria-label="上个月"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -161,15 +200,24 @@
       </div>
       <p class="batch-status" id="batchDatePreview" role="status" hidden></p>
     </div>
-    <div class="edit-footer"><button class="btn" id="cancelBatchDate" type="button">取消</button><button class="btn primary" id="applyBatchDate" type="submit">确认工时</button></div>
+    <div class="edit-footer"><button class="btn" id="cancelBatchDate" type="button">取消</button><button class="btn primary" id="applyBatchDate" type="submit">下一步</button></div>
+  </form>
+</dialog>
+<dialog class="edit-dialog" id="hoursConfirmDialog" aria-labelledby="hoursConfirmTitle" aria-describedby="hoursConfirmScope">
+  <form method="dialog">
+    <div class="edit-head"><span id="hoursConfirmTitle">确认工时</span><button class="dialog-close" value="cancel" aria-label="关闭">×</button></div>
+    <div class="edit-body"><p class="batch-status" id="hoursConfirmScope"></p></div>
+    <div class="edit-footer"><button class="btn" value="cancel" autofocus>取消</button><button class="btn primary" value="confirm">确认工时</button></div>
   </form>
 </dialog>
 <script>
   const byId=id=>document.getElementById(id);
   const escapeFeedback=text=>text.replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
-  const welcomeDate=byId('welcomeDate'),dateFrom=byId('dateFrom'),dateTo=byId('dateTo'),employee=byId('employee'),warehouseConfirmStatus=byId('warehouseConfirmStatus'),supplierConfirmStatus=byId('supplierConfirmStatus'),attendanceStatus=byId('attendanceStatus'),attendanceType=byId('attendanceType'),department=byId('department'),rows=byId('rows'),total=byId('total'),toast=byId('toast');
+  const hasFeedback=record=>Boolean(record.feedbackItems?.length);
+  const formatFeedback=record=>record.feedbackItems?.map(({type,description})=>description?`${type}：${description}`:type).join('\n')||'--';
+  const welcomeDate=byId('welcomeDate'),dateFrom=byId('dateFrom'),dateTo=byId('dateTo'),employee=byId('employee'),warehouseConfirmStatus=byId('warehouseConfirmStatus'),attendanceStatus=byId('attendanceStatus'),attendanceType=byId('attendanceType'),department=byId('department'),rows=byId('rows'),total=byId('total'),toast=byId('toast');
   const queryButton=byId('query'),resetButton=byId('reset'),advancedToggle=byId('advancedToggle'),saveScheme=byId('saveScheme'),schemeSettings=byId('schemeSettings'),deleteScheme=byId('deleteScheme'),exportButton=byId('export');
-  const editModal=byId('editModal'),editEmployee=byId('editEmployee'),feedbackAttendanceDate=byId('feedbackAttendanceDate'),editRemark=byId('editRemark'),closeEditButton=byId('closeEdit'),cancelEditButton=byId('cancelEdit'),saveEditButton=byId('saveEdit');
+  const editModal=byId('editModal'),editEmployee=byId('editEmployee'),feedbackAttendanceDate=byId('feedbackAttendanceDate'),closeEditButton=byId('closeEdit'),cancelEditButton=byId('cancelEdit'),saveEditButton=byId('saveEdit');
   const pad=n=>String(n).padStart(2,'0');
   const formatDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const today=new Date();today.setHours(0,0,0,0);
@@ -193,8 +241,8 @@
     ['肖雷雷100','XLL100','WT-260813','分拣员','华东','1仓',16,'派遣考勤','8.0','白班','08:02','17:03','12:00 / 13:01','正常','已复核','--','--'],
     ['肖雷雷员工6号','XLL006','WT-260814','统班验收','华东','1仓',22,'派遣考勤','--','统班','--','--','--','未出勤','未确认','--','未产生有效打卡'],
     ['肖雷雷员工8号','XLL008','WT-260815','统班验收','华东','1仓',30,'免考勤','8.0','白班','--','--','--','正常','已确认','按免考勤规则计时','--']
-  ].map((r,index)=>{const warehouseConfirm=r[14]==='已退回'?'已驳回':r[14],supplierConfirm=warehouseConfirm==='未确认'?'待确认':warehouseConfirm==='已驳回'?'待重新确认':'已确认',remark='--';return {index:index+1,name:r[0],employeeNo:r[1],code:r[2],job:r[3],region:r[4],warehouse:r[5],date:dateOffset(r[6]),type:r[7],hours:r[8],shift:r[9],first:r[10],last:r[11],middle:r[12],status:r[13],warehouseConfirm,supplierConfirm,reason:r[15],exception:r[16],remark}});
-  let visible=[...records],matchesAppliedFilters=()=>true;
+  ].map((r,index)=>{const warehouseConfirm=r[14]==='已退回'?'已驳回':r[14],supplierConfirm=warehouseConfirm==='未确认'?'待确认':warehouseConfirm==='已驳回'?'待重新确认':'已确认';return {index:index+1,name:r[0],employeeNo:r[1],code:r[2],job:r[3],region:r[4],warehouse:r[5],date:dateOffset(r[6]),type:r[7],hours:r[8],shift:r[9],first:r[10],last:r[11],middle:r[12],status:r[13],warehouseConfirm,supplierConfirm,reason:r[15],exception:r[16],feedbackItems:[]}});
+  let visible=[],matchesAppliedFilters=()=>true,activeHoursState='';
   const selectedIds=new Set(),selectAll=byId('selectAll'),batchConfirm=byId('batchConfirm'),batchFeedback=byId('batchFeedback'),selectionCount=byId('selectionCount');
   const batchFeedbackTrigger=byId('batchFeedbackTrigger'),actionTooltip=byId('actionTooltip');
   let tipOwner=null;
@@ -227,19 +275,22 @@
   window.addEventListener('scroll',hideActionTip,true);
   window.addEventListener('resize',hideActionTip);
   const canConfirm=record=>['待确认','待重新确认'].includes(record.supplierConfirm);
-  const selectedRecords=()=>visible.filter(record=>selectedIds.has(record.index));
+  const canBatchFeedback=records=>records.length>0&&records.every(canConfirm);
+  const selectableRecords=()=>visible.filter(canConfirm);
+  const selectedRecords=()=>selectableRecords().filter(record=>selectedIds.has(record.index));
   const updateSelection=()=>{
-    const count=selectedRecords().length;
-    selectAll.checked=count>0&&count===visible.length;
-    selectAll.indeterminate=count>0&&count<visible.length;
-    selectAll.disabled=!visible.length;
-    batchFeedback.disabled=!count;
-    if(count){
-      if(tipOwner===batchFeedbackTrigger)hideActionTip();
+    const selected=selectedRecords(),count=selected.length,feedbackAllowed=canBatchFeedback(selected);
+    const selectableCount=selectableRecords().length;
+    selectAll.checked=count>0&&count===selectableCount;
+    selectAll.indeterminate=count>0&&count<selectableCount;
+    selectAll.disabled=!selectableCount;
+    batchFeedback.disabled=!feedbackAllowed;
+    if(tipOwner===batchFeedbackTrigger)hideActionTip();
+    if(feedbackAllowed){
       batchFeedbackTrigger.removeAttribute('data-action-tip');
       batchFeedbackTrigger.removeAttribute('tabindex');
     }else{
-      batchFeedbackTrigger.dataset.actionTip='请先勾选数据';
+      batchFeedbackTrigger.dataset.actionTip=count?'请仅勾选待确认或待重新确认的记录':'请先勾选数据';
       batchFeedbackTrigger.tabIndex=0;
     }
     selectionCount.hidden=!count;
@@ -247,14 +298,15 @@
   };
   selectAll.addEventListener('change',()=>{
     selectedIds.clear();
-    if(selectAll.checked)visible.forEach(record=>selectedIds.add(record.index));
-    rows.querySelectorAll('[data-select-row]').forEach(input=>{input.checked=selectAll.checked});
+    if(selectAll.checked)selectableRecords().forEach(record=>selectedIds.add(record.index));
+    rows.querySelectorAll('[data-select-row]').forEach(input=>{input.checked=selectedIds.has(Number(input.dataset.selectRow))});
     updateSelection();
   });
   rows.addEventListener('change',event=>{
     const input=event.target;
     if(!input.matches('[data-select-row]'))return;
     const index=Number(input.dataset.selectRow);
+    if(!selectableRecords().some(record=>record.index===index)){input.checked=false;selectedIds.delete(index);updateSelection();return}
     if(input.checked)selectedIds.add(index);else selectedIds.delete(index);
     updateSelection();
   });
@@ -262,24 +314,60 @@
   const confirmAction=index=>`<button class="row-action" type="button" data-confirm-hours="${index}" data-action-tip="确认工时" aria-label="确认工时"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></button>`;
   const editAction=index=>`<button class="row-action" type="button" data-edit-record="${index}" data-action-tip="反馈异常" aria-label="反馈异常"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2m0 4h.01"/></svg></button>`;
   let editingRecords=[],lastEditTrigger=null;
+  const statCards=[...document.querySelectorAll('.hours-stat')];
+  const hoursFormat=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2,useGrouping:false});
   const render=()=>{
     hideActionTip();
-    rows.innerHTML=visible.map((r,i)=>`<tr><td class="select-cell"><input type="checkbox" aria-label="选择记录 ${r.code}" data-select-row="${r.index}" ${selectedIds.has(r.index)?'checked':''}></td><td class="sticky-1">${i+1}</td><td class="sticky-2">${r.name}</td><td>${r.employeeNo}</td><td>${r.code}</td><td>${r.job}</td><td>${r.region}</td><td>${r.warehouse}</td><td>${r.date}</td><td>${r.type}</td><td>${r.hours}</td><td>${r.shift}</td><td>${r.first}</td><td>${r.last}</td><td>${r.middle}</td><td>${chip(r.status,r.status==='正常'?'blue':r.status==='异常'?'red':'orange')}</td><td>${chip(r.warehouseConfirm,r.warehouseConfirm==='已驳回'?'red':r.warehouseConfirm==='未确认'?'orange':'blue')}</td><td class="${r.reason==='--'?'empty-text':''}">${r.reason}</td><td class="${r.exception==='--'?'empty-text':''}">${r.exception}</td><td>${chip(r.supplierConfirm,r.supplierConfirm==='已确认'?'blue':'orange')}</td><td class="feedback-cell ${r.remark==='--'?'empty-text':''}">${escapeFeedback(r.remark)}</td><td class="sticky-action"><div class="row-actions">${canConfirm(r)?confirmAction(r.index):''}${editAction(r.index)}</div></td></tr>`).join('')||'<tr><td colspan="22" style="height:160px;text-align:center;color:#9aa0a8">没有符合当前条件的工时记录</td></tr>';
+    const matches=records.filter(matchesAppliedFilters);
+    for(const card of statCards){
+      const state=card.dataset.state;
+      const group=state==='待确认'?matches.filter(canConfirm):state?matches.filter(record=>record.supplierConfirm===state):matches;
+      const hours=group.reduce((sum,record)=>sum+(Number(record.hours)||0),0);
+      const active=state===activeHoursState;
+      card.setAttribute('aria-pressed',String(active));
+      card.querySelector('.hours-stat-value').textContent=`${group.length}条；${hoursFormat.format(hours)}小时`;
+      if(active)visible=group;
+    }
+    rows.innerHTML=visible.map((r,i)=>`<tr${canConfirm(r)?' data-awaiting-confirmation':''}><td class="select-cell"><input type="checkbox" aria-label="选择记录 ${r.code}" data-select-row="${r.index}" ${canConfirm(r)?(selectedIds.has(r.index)?'checked':''):'disabled'}></td><td class="sticky-1">${i+1}</td><td class="sticky-2">${r.name}</td><td class="sticky-3">${r.employeeNo}</td><td>${r.code}</td><td>${chip(r.supplierConfirm,r.supplierConfirm==='已确认'?'blue':'orange')}</td><td class="feedback-cell ${!hasFeedback(r)?'empty-text':''}">${escapeFeedback(formatFeedback(r))}</td><td>${r.job}</td><td>${r.region}</td><td>${r.warehouse}</td><td>${r.date}</td><td>${r.type}</td><td>${r.hours}</td><td>${r.shift}</td><td>${r.first}</td><td>${r.last}</td><td>${r.middle}</td><td>${chip(r.status,r.status==='正常'?'blue':r.status==='异常'?'red':'orange')}</td><td>${chip(r.warehouseConfirm,r.warehouseConfirm==='已驳回'?'red':r.warehouseConfirm==='未确认'?'orange':'blue')}</td><td class="${r.reason==='--'?'empty-text':''}">${r.reason}</td><td class="${r.exception==='--'?'empty-text':''}">${r.exception}</td><td class="sticky-action"><div class="row-actions">${canConfirm(r)?confirmAction(r.index)+editAction(r.index):''}</div></td></tr>`).join('')||'<tr><td colspan="22" style="height:160px;text-align:center;color:#9aa0a8">没有符合当前条件的工时记录</td></tr>';
     total.textContent=`共${visible.length}条数据`;
     updateSelection();
-    document.querySelectorAll('[data-confirm-hours]').forEach(button=>button.addEventListener('click',()=>{const record=records.find(item=>item.index===Number(button.dataset.confirmHours));if(record)confirmHours([record],record)}));
+    document.querySelectorAll('[data-confirm-hours]').forEach(button=>button.addEventListener('click',()=>{const record=records.find(item=>item.index===Number(button.dataset.confirmHours));if(record)requestHoursConfirmation([record],{single:record,trigger:button})}));
     document.querySelectorAll('[data-edit-record]').forEach(button=>button.addEventListener('click',()=>openEditRecord(Number(button.dataset.editRecord),button)));
   };
+  statCards.forEach(card=>card.addEventListener('click',()=>{
+    if(activeHoursState===card.dataset.state)return;
+    activeHoursState=card.dataset.state;
+    selectedIds.clear();
+    render();
+    rows.closest('.table-scroll').scrollTop=0;
+  }));
   const confirmHours=(targets,single=null)=>{
     const eligible=targets.filter(canConfirm),skipped=targets.length-eligible.length;
     if(!eligible.length){showToast('所选记录均已确认');return}
     eligible.forEach(record=>{record.supplierConfirm='已确认';selectedIds.delete(record.index)});
     if(!single)selectedIds.clear();
-    visible=records.filter(matchesAppliedFilters);
     render();
     if(single)(rows.querySelector(`[data-edit-record="${single.index}"]`)||batchConfirm).focus();
     showToast(single?`${single.name} 的工时已确认`:`已确认 ${eligible.length} 条工时${skipped?`，跳过 ${skipped} 条已确认记录`:''}`);
   };
+  const hoursConfirmDialog=byId('hoursConfirmDialog');
+  let pendingHoursConfirmation=null;
+  const requestHoursConfirmation=(targets,{single=null,trigger=batchConfirm}={})=>{
+    if(!targets.some(canConfirm)){showToast('所选记录均已确认');return}
+    hideActionTip();
+    pendingHoursConfirmation={targets,single,trigger};
+    byId('hoursConfirmTitle').textContent=single?'确认工时':'批量确认工时';
+    byId('hoursConfirmScope').textContent='操作后，数据固定且不可反馈异常，是否确认？';
+    hoursConfirmDialog.returnValue='';
+    hoursConfirmDialog.showModal();
+  };
+  hoursConfirmDialog.addEventListener('close',()=>{
+    const pending=pendingHoursConfirmation;
+    pendingHoursConfirmation=null;
+    if(!pending)return;
+    if(hoursConfirmDialog.returnValue==='confirm')confirmHours(pending.targets,pending.single);
+    else pending.trigger.focus();
+  });
   const batchDateDialog=byId('batchDateDialog'),batchDateRange=byId('batchDateRange'),batchDateValue=byId('batchDateValue'),batchDatePreview=byId('batchDatePreview'),applyBatchDate=byId('applyBatchDate');
   const batchCalendar=byId('batchCalendar'),batchCalendarDays=byId('batchCalendarDays'),batchCalendarMonth=byId('batchCalendarMonth');
   let batchFrom='',batchTo='',calendarMonth;
@@ -321,7 +409,7 @@
   batchDateDialog.addEventListener('cancel',event=>{if(!batchCalendar.hidden){event.preventDefault();setBatchCalendarOpen(false);batchDateRange.focus()}});
   batchConfirm.addEventListener('click',()=>{
     const targets=selectedRecords();
-    if(targets.length){confirmHours(targets);return}
+    if(targets.length){requestHoursConfirmation(targets);return}
     batchFrom='';batchTo='';calendarMonth=new Date(today.getFullYear(),today.getMonth(),1);
     setBatchCalendarOpen(false);reviewBatchDate();batchDateDialog.showModal();
   });
@@ -330,25 +418,52 @@
     event.preventDefault();
     const targets=reviewBatchDate();
     if(!targets.length)return;
-    batchDateDialog.close();confirmHours(targets);
+    batchDateDialog.close();requestHoursConfirmation(targets);
   });
-  const feedbackCount=byId('feedbackCount');
-  const updateFeedbackCount=()=>{feedbackCount.textContent=`${editRemark.value.length} / ${editRemark.maxLength}`};
-  editRemark.addEventListener('input',updateFeedbackCount);
+  const buildFeedbackOption=(checkbox,key)=>{
+    const label=checkbox.parentElement;
+    const row=document.createElement('div');
+    row.className='feedback-item';
+    label.replaceWith(row);
+    row.append(label);
+    const editor=document.createElement('div');
+    editor.className='feedback-input';editor.id=`feedbackDescription${key}`;
+    editor.innerHTML=`<textarea class="edit-control" rows="2" maxlength="1000" placeholder="请输入" aria-describedby="feedbackCount${key}"></textarea><span class="feedback-count" id="feedbackCount${key}"></span>`;
+    row.append(editor);
+    const description=editor.querySelector('textarea'),counter=editor.querySelector('.feedback-count');
+    checkbox.setAttribute('aria-controls',editor.id);
+    description.setAttribute('aria-label',`${checkbox.value}问题说明`);
+    const update=()=>{editor.hidden=!checkbox.checked;counter.textContent=`${description.value.length} / ${description.maxLength}`};
+    checkbox.addEventListener('change',update);
+    description.addEventListener('input',update);
+    return {checkbox,description,update};
+  };
+  const feedbackOptions=[...byId('feedbackOptions').querySelectorAll('input')].map((checkbox,index)=>buildFeedbackOption(checkbox,index));
+  const batchFeedbackScope=byId('batchFeedbackScope');
+  const readFeedbackItems=()=>feedbackOptions.filter(({checkbox})=>checkbox.checked).map(({checkbox,description})=>({type:checkbox.value,description:description.value.trim()}));
+  const loadFeedbackItems=items=>{
+    feedbackOptions.forEach(({checkbox,description,update})=>{
+      const saved=items.find(item=>item.type===checkbox.value);
+      checkbox.checked=Boolean(saved);
+      description.value=saved?.description||'';
+      update();
+    });
+  };
   const openFeedback=(targets,trigger,batch=false)=>{
-    if(!targets.length)return;
+    if(!canBatchFeedback(targets))return;
     const [record]=targets;
     editingRecords=targets;lastEditTrigger=trigger;
     byId('editTitle').textContent=batch?'批量反馈异常':'反馈异常';
     byId('feedbackSummary').hidden=batch;
-    const scope=byId('batchFeedbackScope');
-    scope.hidden=!batch;
-    const existing=targets.filter(item=>item.remark!=='--').length;
-    scope.textContent=batch?`向已勾选的 ${targets.length} 条记录保存同一反馈${existing?`，其中 ${existing} 条已有反馈将被替换`:''}。`:'';
+    batchFeedbackScope.hidden=!batch;
+    const existing=targets.filter(hasFeedback).length;
+    batchFeedbackScope.textContent=batch?`向已勾选的 ${targets.length} 条记录保存同一反馈${existing?`，其中 ${existing} 条已有反馈将被替换`:''}。`:'';
     editEmployee.textContent=`${record.name}（${record.employeeNo}）（${record.code}）`;
     feedbackAttendanceDate.textContent=record.date;
-    editRemark.value=batch||record.remark==='--'?'':record.remark;
-    updateFeedbackCount();editModal.hidden=false;requestAnimationFrame(()=>editRemark.focus());
+    loadFeedbackItems(batch?[]:record.feedbackItems);
+    editModal.hidden=false;
+    editModal.querySelector('.edit-body').scrollTop=0;
+    feedbackOptions[0].checkbox.focus({preventScroll:true});
   };
   const openEditRecord=(index,trigger)=>openFeedback(records.filter(record=>record.index===index),trigger);
   batchFeedback.addEventListener('click',()=>openFeedback(selectedRecords(),batchFeedback,true));
@@ -359,22 +474,24 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!editModal.hidden)closeEditModal()});
   saveEditButton.addEventListener('click',()=>{
     if(!editingRecords.length)return;
-    const text=editRemark.value.trim(),batch=lastEditTrigger===batchFeedback;
-    if(batch&&!text){showToast('请输入反馈内容');editRemark.focus();return}
-    const [{name,index}]=editingRecords,count=editingRecords.length;
-    editingRecords.forEach(record=>{record.remark=text||'--'});
+    if(!canBatchFeedback(editingRecords)){closeEditModal();updateSelection();showToast('仅待确认、待重新确认的记录可反馈异常');return}
+    const batch=lastEditTrigger===batchFeedback;
+    const [record]=editingRecords;
+    const items=readFeedbackItems(),count=editingRecords.length;
+    if(batch&&!items.length){showToast('请选择问题类型');feedbackOptions[0].checkbox.focus();return}
+    editingRecords.forEach(item=>{item.feedbackItems=items});
     if(batch)selectedIds.clear();
-    render();lastEditTrigger=batch?batchConfirm:rows.querySelector(`[data-edit-record="${index}"]`);
-    closeEditModal();showToast(batch?`已保存 ${count} 条异常反馈`:`${name} 的异常反馈已保存`);
+    render();lastEditTrigger=batch?batchConfirm:rows.querySelector(`[data-edit-record="${record.index}"]`)||queryButton;
+    closeEditModal();showToast(batch?`已保存 ${count} 条考勤记录的反馈`:`${record.name} 的异常反馈已保存`);
   });
   const showToast=message=>{toast.textContent=message;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),1800)};
-  queryButton.addEventListener('click',()=>{const keyword=employee.value.trim().toLowerCase(),warehouseConfirm=warehouseConfirmStatus.value,supplierConfirm=supplierConfirmStatus.value,status=attendanceStatus.value,type=attendanceType.value,from=dateFrom.value,to=dateTo.value;matchesAppliedFilters=r=>(!keyword||`${r.name}${r.employeeNo}`.toLowerCase().includes(keyword))&&(!warehouseConfirm||r.warehouseConfirm===warehouseConfirm)&&(!supplierConfirm||r.supplierConfirm===supplierConfirm)&&(!status||r.status===status)&&(!type||r.type===type)&&(!from||r.date>=from)&&(!to||r.date<=to);selectedIds.clear();visible=records.filter(matchesAppliedFilters);render();showToast(`查询完成，共 ${visible.length} 条记录`)});
-  resetButton.addEventListener('click',()=>{dateFrom.value=formatDate(rangeStart);dateTo.value=formatDate(today);employee.value='';warehouseConfirmStatus.value='';supplierConfirmStatus.value='';attendanceStatus.value='';attendanceType.value='';department.value='1仓';matchesAppliedFilters=()=>true;selectedIds.clear();visible=[...records];render();showToast('查询条件已重置')});
+  queryButton.addEventListener('click',()=>{const keyword=employee.value.trim().toLowerCase(),warehouseConfirm=warehouseConfirmStatus.value,feedback=byId('feedbackStatus').value,status=attendanceStatus.value,type=attendanceType.value,from=dateFrom.value,to=dateTo.value;matchesAppliedFilters=r=>(!keyword||`${r.name}${r.employeeNo}`.toLowerCase().includes(keyword))&&(!warehouseConfirm||r.warehouseConfirm===warehouseConfirm)&&(!feedback||hasFeedback(r)===(feedback==='yes'))&&(!status||r.status===status)&&(!type||r.type===type)&&(!from||r.date>=from)&&(!to||r.date<=to);selectedIds.clear();render();showToast(`查询完成，共 ${visible.length} 条记录`)});
+  resetButton.addEventListener('click',()=>{dateFrom.value=formatDate(rangeStart);dateTo.value=formatDate(today);employee.value='';warehouseConfirmStatus.value='';byId('feedbackStatus').value='';attendanceStatus.value='';attendanceType.value='';department.value='1仓';matchesAppliedFilters=()=>true;activeHoursState='';selectedIds.clear();render();showToast('查询条件已重置')});
   advancedToggle.addEventListener('click',()=>{const expanded=advancedToggle.getAttribute('aria-expanded')==='true';advancedToggle.setAttribute('aria-expanded',String(!expanded));advancedToggle.querySelector('span').textContent=expanded?'显示高级筛选':'隐藏高级筛选';showToast(expanded?'已收起高级筛选':'高级筛选包含区域、仓库和班次条件')});
   saveScheme.addEventListener('click',()=>showToast('标准方案已保存'));
   schemeSettings.addEventListener('click',()=>showToast('当前仅配置标准方案'));
   deleteScheme.addEventListener('click',()=>showToast('标准方案为默认方案，不能删除'));
-  exportButton.addEventListener('click',()=>{const header=['序号','姓名','工号','编号','工种','区域','仓库','考勤日期','考勤类型','时长总计(H)','当天班次','首打卡时间','末打卡时间','中间打卡时间','考勤状态','仓库确认状态','修改原因','考勤异常原因','供应商确认状态','反馈异常'];const lines=[header,...visible.map((r,i)=>[i+1,r.name,r.employeeNo,r.code,r.job,r.region,r.warehouse,r.date,r.type,r.hours,r.shift,r.first,r.last,r.middle,r.status,r.warehouseConfirm,r.reason,r.exception,r.supplierConfirm,r.remark])].map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(','));const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`工时记录-${formatDate(today)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),0);showToast(`已导出 ${visible.length} 条记录`)});
+  exportButton.addEventListener('click',()=>{const header=['序号','姓名','工号','编号','供应商确认状态','反馈异常','工种','区域','仓库','考勤日期','考勤类型','时长总计(H)','当天班次','首打卡时间','末打卡时间','中间打卡时间','考勤状态','仓库确认状态','修改原因','考勤异常原因'];const lines=[header,...visible.map((r,i)=>[i+1,r.name,r.employeeNo,r.code,r.supplierConfirm,formatFeedback(r),r.job,r.region,r.warehouse,r.date,r.type,r.hours,r.shift,r.first,r.last,r.middle,r.status,r.warehouseConfirm,r.reason,r.exception])].map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(','));const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`工时记录-${formatDate(today)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),0);showToast(`已导出 ${visible.length} 条记录`)});
   render();
 </script>
 <script defer src="prototype-switcher.js"></script>
